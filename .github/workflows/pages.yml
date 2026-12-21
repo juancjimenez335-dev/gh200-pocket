@@ -1,21 +1,34 @@
-name: Deploy to GitHub Pages
+name: Validate and deploy
+
 on:
   push:
     branches: [main]
+  pull_request:          # checks new questions before you merge them
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write        # OIDC: lo pide deploy-pages
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/validate-questions.mjs
+
+  deploy:
+    needs: validate                               # only deploys valid questions
+    if: github.event_name != 'pull_request'       # PRs are checked, not deployed
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

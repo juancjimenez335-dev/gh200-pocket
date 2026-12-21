@@ -1,0 +1,6 @@
+{
+  "name": "study-pocket",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
