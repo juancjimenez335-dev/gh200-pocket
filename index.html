@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9eaec">
+<title>GH-200 pocket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111,#eceded);--mut:light-dark(#5b5f66,#9ea2a8);--panel:light-dark(#fff,#1e2023);--line:light-dark(#cfd1d5,#2f3236);--acc:#ff4f00;--ok:light-dark(#0b6b3a,#4fd18b);--okbg:light-dark(#dff3e7,#173326);--bad:light-dark(#b42318,#ff7a6b);--badbg:light-dark(#fde4e1,#3a1c19);--chip:light-dark(#dcdee1,#26292d)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Geist,system-ui,sans-serif;min-height:100dvh;overflow-x:clip}
+main{max-width:540px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+h1{font-size:30px;line-height:1.1;margin:6px 0 2px;letter-spacing:-.02em}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.mono{font-family:'Geist Mono',monospace}
+code{font-family:'Geist Mono',monospace;font-size:.88em;background:var(--chip);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{margin:12px 0 0;background:var(--chip);border-radius:10px;padding:12px;overflow-x:auto;font:13px/1.5 'Geist Mono',monospace}
+pre code{background:none;padding:0;font-size:inherit;white-space:pre;overflow-wrap:normal}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.count{display:flex;align-items:baseline;gap:10px;margin:14px 0}
+.count b{font-size:56px;line-height:1;font-weight:700;color:var(--acc);letter-spacing:-.03em}
+.count span{font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tiles div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tiles b{display:block;font-size:26px;line-height:1.1}
+.tiles span{font-size:13px;color:var(--mut)}
+.goal{display:flex;gap:6px;margin:8px 0 2px}
+.goal i{flex:1;height:10px;border-radius:5px;background:var(--chip)}
+.goal i.on{background:var(--acc)}
+.big{display:block;width:100%;font:inherit;font-size:19px;font-weight:700;min-height:64px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:14px}
+.big small{display:block;font-size:13px;font-weight:400;opacity:.75}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.alt button{font:inherit;font-size:15px;font-weight:500;min-height:58px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:6px 10px}
+.alt button small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.alt button:disabled{opacity:.45}
+h2{font-size:15px;font-weight:500;color:var(--mut);margin:22px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.dom{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin:10px 0}
+.dom span{font-size:15px}
+.dom small{font-family:'Geist Mono',monospace;font-size:13px;color:var(--mut)}
+.dom em{grid-column:1/-1;height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.dom em i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.tip{font-size:14px;color:var(--mut);margin-top:18px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.x{font:inherit;font-size:22px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;flex:none}
+.dots{display:flex;gap:6px;flex:1}
+.dots i{flex:1;height:8px;border-radius:4px;background:var(--chip)}
+.dots i.cur{background:var(--ink)}
+.dots i.ok{background:var(--ok)}
+.dots i.bad{background:var(--bad)}
+.tag{font-size:13px;color:var(--acc);font-weight:500;margin-bottom:6px}
+.q{font-size:19px;line-height:1.4;font-weight:500;margin:0}
+.pick{font-size:14px;color:var(--mut);margin-top:6px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts button{font:inherit;font-size:16px;text-align:left;min-height:56px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opts button b{flex:none;width:26px;height:26px;border-radius:8px;background:var(--chip);display:grid;place-items:center;font-size:14px}
+.opts button[aria-pressed=true]{border-color:var(--ink)}
+.opts button[aria-pressed=true] b{background:var(--ink);color:var(--bg)}
+.opts button.ok{border-color:var(--ok);background:var(--okbg)}
+.opts button.ok b{background:var(--ok);color:#fff}
+.opts button.bad{border-color:var(--bad);background:var(--badbg)}
+.opts button.bad b{background:var(--bad);color:#fff}
+.opts button:disabled{cursor:default;color:var(--ink)}
+.fb{margin-top:16px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:16px}
+.fb strong{display:block;font-size:18px;margin-bottom:4px}
+.fb.good strong{color:var(--ok)}.fb.miss strong{color:var(--bad)}
+.fb a,.ans a{color:var(--acc);font-weight:500;font-size:14px;display:inline-block;margin-top:8px}
+.card{min-height:200px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.ans{margin-top:16px;padding-top:14px;border-top:2px solid var(--acc);font-size:16px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar div{max-width:540px;margin:0 auto;display:flex;gap:8px}
+.bar button{flex:1;font:inherit;font-size:18px;font-weight:700;min-height:58px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.bar button.ghost{background:var(--panel);color:var(--ink);border:1.5px solid var(--acc);color:var(--acc)}
+.bar button:disabled{opacity:.35}
+.end{text-align:center;padding-top:30px}
+.end b{display:block;font-size:72px;line-height:1;color:var(--acc);font-weight:700}
+.end p{margin:8px 0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.zone{min-height:96px;border:2px dashed var(--line);border-radius:14px;padding:8px;background:var(--panel);transition:border-color .15s,background .15s}
+.zone h3{margin:0 0 6px;font-size:14px;font-weight:700;font-family:'Geist Mono',monospace;overflow-wrap:anywhere}
+.zone.hot{border-color:var(--acc);border-style:solid;background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+.zone.no{border-color:var(--bad);background:var(--badbg)}
+.zone .chip{background:var(--okbg);border-color:var(--ok);font-size:13px;padding:6px 8px;min-height:0;margin-top:5px;cursor:default;box-shadow:none}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;min-height:60px}
+.chip{font:inherit;font-size:15px;line-height:1.3;text-align:left;padding:10px 12px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 10px -6px rgba(0,0,0,.3);display:block;width:100%}
+.chip.sel{border-color:var(--acc);outline:2px solid var(--acc)}
+.chip.ghost{position:fixed;z-index:50;pointer-events:none;width:auto;max-width:80vw;transform:rotate(-2deg) scale(1.04);box-shadow:0 14px 30px -10px rgba(0,0,0,.45);border-color:var(--acc)}
+.chip.lift{opacity:.3}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ok-flash{animation:okf .5s}
+@keyframes okf{50%{border-color:var(--ok);background:var(--okbg)}}
+.dom.res{margin:12px 0}
+.pop{animation:pop .35s ease}
+@keyframes pop{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <p class="mut small mono" id="today"></p>
+  <h1>GH-200 pocket</h1>
+  <p class="mut small">Short rounds you can finish while waiting for the bus. Two minutes, five questions.</p>
+  <div class="count"><b id="days"></b><span id="daysTxt"></span></div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between"><span>Today's goal</span><span class="mono small" id="goalTxt"></span></div>
+    <div class="goal" id="goal"></div>
+    <button class="big" id="go">Start a round<small id="goSub">5 questions · about 2 minutes</small></button>
+    <div class="alt">
+      <button id="recall">Quick recall<small>8 flashcards, tap to reveal</small></button>
+      <button id="weak">Fix mistakes<small id="weakSub"></small></button>
+    </div>
+  </div>
+  <h2>Drag &amp; drop</h2>
+  <button class="big" id="play" style="background:var(--acc);color:#fff;margin-top:0">Sort it<small>Drag each idea to the right box</small></button>
+  <h2>Exam simulator</h2>
+  <div class="alt" style="margin-top:0">
+    <button id="ex20">Mini exam<small>20 questions · 33 min</small></button>
+    <button id="ex60">Full exam<small>60 questions · 100 min</small></button>
+  </div>
+  <p class="mut small" style="margin:8px 0 0">Like the real test: no feedback until the end, with a timer and results by domain. <span id="lastExam"></span></p>
+  <div class="tiles">
+    <div><b id="tStreak">0</b><span>day streak</span></div>
+    <div><b id="tDone">0</b><span>answered</span></div>
+    <div><b id="tAcc">–</b><span>accuracy</span></div>
+  </div>
+  <h2>Mastery by domain</h2>
+  <div id="doms"></div>
+  <p class="tip">Questions you miss come back sooner; ones you get right come back less often. Progress is saved on this device.</p>
+  <p class="tip"><button class="x" style="width:auto;padding:0 14px;font-size:14px;height:40px" id="reset">Reset progress</button></p>
+</section>
+
+<section id="quiz" hidden>
+  <div class="top"><button class="x" id="quit" aria-label="Back to home">×</button><div class="dots" id="dots"></div><span class="mono small" id="timer" hidden></span></div>
+  <div id="body"></div>
+</section>
+
+
+<section id="end" hidden>
+  <div class="end">
+    <b id="score"></b>
+    <p id="endMsg" style="font-size:20px;font-weight:500"></p>
+    <p class="mut" id="endSub"></p>
+  </div>
+  <div id="endDoms"></div>
+</section>
+</main>
+<div class="bar" id="bar" hidden><div><button class="ghost" id="b2" hidden></button><button id="b1"></button></div></div>
+<script type="text/plain" id="ex">
+### 0
+my-repo/
+└── .github/
+    └── workflows/
+        ├── ci.yml
+        └── deploy.yaml
+### 1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Hello"
+  shared:
+    uses: org/repo/.github/workflows/ci.yml@v1   # no runs-on/steps
+### 2
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        type: choice
+        options: [staging, production]
+      dry-run:
+        type: boolean
+        default: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying to ${{ inputs.env }}"
+### 3
+on:
+  schedule:
+    - cron: '30 5 * * 1-5'   # 05:30 UTC, Monday to Friday
+### 4
+on:
+  push:
+    branches:
+      - main
+      - 'release/**'
+      - '!release/**-alpha'   # exclude with a negative pattern
+### 5
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps: [{ run: make test }]
+### 6
+jobs:
+  notify:
+    needs: [build, test]
+    if: always()               # runs even if build or test failed
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Result: ${{ needs.test.result }}"
+### 7
+strategy:
+  fail-fast: false             # let the other combinations finish
+  matrix:
+    node: [18, 20, 22]
+### 8
+strategy:
+  matrix:
+    os: [ubuntu-latest, windows-latest]
+    node: [20, 22]
+    include:
+      - os: ubuntu-latest
+        node: 22
+        coverage: true          # extra property for one combination
+    exclude:
+      - os: windows-latest
+        node: 20
+### 9
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+### 10
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: npm test
+        timeout-minutes: 10      # also per step
+### 11
+steps:
+  - id: meta
+    run: echo "ver=1.2" >> "$GITHUB_OUTPUT"
+  - run: echo "Version ${{ steps.meta.outputs.ver }}"
+### 12
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      ver: ${{ steps.meta.outputs.ver }}
+    steps:
+      - id: meta
+        run: echo "ver=1.2" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ needs.build.outputs.ver }}"
+### 13
+steps:
+  - run: echo "APP_ENV=staging" >> "$GITHUB_ENV"
+  - run: echo "$APP_ENV"       # prints staging
+### 14
+steps:
+  - run: |
+      echo "### Tests passed :rocket:" >> "$GITHUB_STEP_SUMMARY"
+      echo "- 120 tests, 0 failures" >> "$GITHUB_STEP_SUMMARY"
+### 15
+env:
+  LEVEL: workflow
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      LEVEL: job
+    steps:
+      - run: echo "$LEVEL"     # prints step
+        env:
+          LEVEL: step
+### 16
+steps:
+  - run: make build
+  - run: make deploy           # same as if: success()
+  - if: failure()
+    run: echo "Something failed"
+### 17
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+    steps:
+      - run: psql -h localhost -U postgres -c 'select 1'
+### 18
+# .github/workflows/build.yml
+on:
+  workflow_call:
+    inputs:
+      node:
+        type: string
+        default: '20'
+    secrets:
+      NPM_TOKEN:
+        required: true
+### 19
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps: [{ run: ./deploy.sh }]
+### 20
+# Workflow
+on:
+  repository_dispatch:
+    types: [deploy]
+
+# Call from outside
+gh api repos/OWNER/REPO/dispatches \
+  -f event_type=deploy -F client_payload[env]=prod
+### 21
+- uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+### 22
+x-defaults: &node-steps
+  - uses: actions/checkout@v4
+  - uses: actions/setup-node@v4
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps: *node-steps
+### 23
+# Old (deprecated)
+- run: echo "::set-output name=ver::1.2"
+# Current
+- run: echo "ver=1.2" >> "$GITHUB_OUTPUT"
+### 24
+build:
+  steps:
+    - run: npm run build
+    - uses: actions/upload-artifact@v4
+      with: { name: dist, path: dist/ }
+deploy:
+  needs: build
+  steps:
+    - uses: actions/download-artifact@v4
+      with: { name: dist }
+### 25
+- uses: actions/upload-artifact@v4
+  with:
+    name: report
+    path: report.html
+    retention-days: 5          # instead of the 90-day default
+### 26
+- uses: actions/setup-node@v4
+  with:
+    node-version: 20
+    cache: npm                 # built-in caching
+### 27
+- uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: npm-${{ hashFiles('**/package-lock.json') }}
+    restore-keys: |
+      npm-
+### 28
+# Settings > Secrets and variables > Actions
+ACTIONS_STEP_DEBUG  = true   # step debug logs
+ACTIONS_RUNNER_DEBUG = true  # runner diagnostic logs
+### 29
+- run: |
+    echo "::group::Install dependencies"
+    npm ci
+    echo "::endgroup::"
+### 30
+- run: |
+    TOKEN=$(./get-token.sh)
+    echo "::add-mask::$TOKEN"
+    echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+### 31
+- run: echo "::error file=app.js,line=10,col=5::Missing semicolon"
+- run: echo "::warning::Deprecated API used"
+### 32
+gh run rerun 123456            # all jobs
+gh run rerun 123456 --failed   # only failed jobs
+gh run rerun 123456 --debug    # with debug logging
+### 33
+gh workflow disable ci.yml
+gh workflow enable ci.yml
+### 34
+on:
+  schedule:
+    - cron: '0 3 * * *'
+# Public repo with no activity for 60 days -> disabled automatically
+### 35
+![CI](https://github.com/octo-org/octo-repo/actions/workflows/ci.yml/badge.svg?branch=main)
+### 36
+octo-org/.github/
+└── workflow-templates/
+    ├── node-ci.yml
+    └── node-ci.properties.json   # { "name": ..., "description": ... }
+### 37
+jobs:
+  call-build:
+    uses: octo-org/shared/.github/workflows/build.yml@v1
+    with:
+      node: '22'
+    secrets: inherit
+### 38
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production          # reviewers, wait timer, allowed branches
+      url: https://app.example.com
+    steps: [{ run: ./deploy.sh }]
+### 39
+gh run list --workflow ci.yml --limit 5
+gh run view 123456 --log-failed
+### 40
+on: pull_request
+# PR from a fork:
+#   secrets.MY_SECRET  -> empty
+#   GITHUB_TOKEN       -> read-only
+### 41
+strategy:
+  matrix:
+    os: [ubuntu-latest, windows-latest, macos-latest]
+    node: [20, 22]
+# 3 x 2 = 6 jobs
+### 42
+runs:
+  using: node20      # JavaScript
+---
+runs:
+  using: docker      # Docker container
+---
+runs:
+  using: composite   # Composite
+### 43
+runs:
+  using: docker
+  image: Dockerfile
+# Only on Linux runners
+### 44
+runs:
+  using: node20
+  main: dist/index.js
+# Runs on Linux, Windows and macOS
+### 45
+name: 'Hello'
+description: 'Greets someone'
+runs:
+  using: node20
+  main: index.js
+### 46
+runs:
+  using: node20
+  pre: setup.js
+  main: dist/index.js
+  post: cleanup.js
+### 47
+runs:
+  using: composite
+  steps:
+    - run: npm ci
+      shell: bash
+    - uses: actions/cache@v4
+      with: { path: ~/.npm, key: npm }
+### 48
+# Workflow
+- uses: ./my-action
+  with:
+    who-to-greet: Ana
+
+// index.js
+const core = require('@actions/core');
+const who = core.getInput('who-to-greet');  // env INPUT_WHO-TO-GREET
+### 49
+const core = require('@actions/core');
+try {
+  // ...
+} catch (err) {
+  core.setFailed(err.message);   // or process.exit(1)
+}
+### 50
+octo-org/hello-action  (public)
+├── action.yml       # only one, at the root
+├── dist/index.js
+└── README.md
+# Draft a release -> "Publish this Action to the GitHub Marketplace"
+### 51
+branding:
+  icon: award
+  color: green
+### 52
+- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+### 53
+git tag -a v1.2.3 -m "v1.2.3"
+git tag -fa v1 -m "Update v1 to v1.2.3"
+git push origin v1.2.3
+git push origin v1 --force
+### 54
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/setup     # composite action: a step
+  release:
+    uses: ./.github/workflows/release.yml # reusable workflow: a job
+### 55
+runs:
+  using: docker
+  image: Dockerfile          # or docker://alpine:3.20
+  entrypoint: /entrypoint.sh
+  args:
+    - ${{ inputs.who }}
+### 56
+steps:
+  - uses: actions/checkout@v4          # first, so the files exist
+  - uses: ./.github/actions/my-action
+### 57
+octo-org/private-action
+Settings > Actions > General > Access
+  (•) Accessible from repositories in the 'octo-org' organization
+### 58
+npm i -D @vercel/ncc
+npx ncc build index.js -o dist   # commit dist/index.js
+### 59
+https://github.com/OWNER/REPO/settings/actions/runners        # repository
+https://github.com/organizations/ORG/settings/actions/runners # organization
+# Enterprise: Enterprise settings > Actions > Runners
+### 60
+runs-on:
+  group: prod-runners      # only repos allowed in this group can use it
+### 61
+on: pull_request           # in a PUBLIC repo
+jobs:
+  test:
+    runs-on: self-hosted   # a fork's PR could run code on your machine
+### 62
+Runner  --HTTPS 443 (outbound)-->  github.com, *.actions.githubusercontent.com
+No inbound ports needed
+### 63
+runs-on: [self-hosted, linux, x64, gpu]
+### 64
+./config.sh --url https://github.com/octo-org --token *** --ephemeral
+### 65
+Runner offline > 14 days       -> removed automatically
+Ephemeral runner offline > 1 day -> removed automatically
+### 66
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04-4core-static   # larger runner with static IP
+### 67
+https://github.com/actions/runner-images
+  images/ubuntu/Ubuntu2404-Readme.md   # installed software
+### 68
+# Same name MY_TOKEN at all three levels
+jobs:
+  deploy:
+    environment: production
+    steps:
+      - run: echo "${{ secrets.MY_TOKEN }}"   # environment value wins
+### 69
+Per secret:        48 KB
+Per organization:  1,000
+Per repository:    100
+Per environment:   100
+### 70
+Settings > Actions > General > Policies
+  ( ) Allow all actions and reusable workflows
+  ( ) Allow octo-org actions and reusable workflows
+  (•) Allow octo-org, and select non-octo-org, actions and reusable workflows
+      [x] Allow actions created by GitHub
+      [x] Allow actions by Marketplace verified creators
+      docker/*, azure/login@*
+### 71
+gh secret set NPM_TOKEN --org octo-org --visibility private
+gh secret set NPM_TOKEN --org octo-org --repos "api,web"
+### 72
+Linux 2-core    ~ $0.006 / min
+Windows 2-core  ~ $0.010 / min
+macOS           ~ $0.062 / min
+### 73
+Settings > Actions > General > Artifact and log retention
+  Public repo:  1 - 90 days
+  Private repo: 1 - 400 days
+### 74
+Settings > Actions > General > Workflow permissions
+  ( ) Read and write permissions
+  (•) Read repository contents and packages permissions
+  [ ] Allow GitHub Actions to create and approve pull requests
+### 75
+Organization: Settings > Actions > General > Artifact and log retention: 30 days
+Repository:   can set a value up to 30 days, not more
+### 76
+# Bad
+- run: echo "${{ github.event.issue.title }}"
+# Good
+- env:
+    TITLE: ${{ github.event.issue.title }}
+  run: echo "$TITLE"
+### 77
+on: pull_request_target
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}  # DANGER
+      - run: npm install                                  # runs fork code with secrets
+### 78
+permissions:
+  id-token: write
+  contents: read
+### 79
+permissions:
+  id-token: write
+steps:
+  - uses: azure/login@v2
+    with:
+      client-id: ${{ vars.AZURE_CLIENT_ID }}
+      tenant-id: ${{ vars.AZURE_TENANT_ID }}
+      subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  # no stored password or key
+### 80
+"Condition": {
+  "StringEquals": {
+    "token.actions.githubusercontent.com:sub":
+      "repo:octo-org/octo-repo:environment:production"
+  }
+}
+### 81
+permissions:
+  contents: read
+# Everything else (issues, packages, pull-requests...) = none
+### 82
+permissions:
+  id-token: write
+  attestations: write
+  contents: read
+steps:
+  - uses: actions/attest@v4
+    with:
+      subject-path: dist/app.tar.gz
+
+gh attestation verify dist/app.tar.gz -R octo-org/octo-repo
+### 83
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+### 84
+# Bad: one secret
+CLOUD_CREDS = {"user":"app","password":"s3cr3t"}
+# Good: one secret per value
+CLOUD_USER = app
+CLOUD_PASSWORD = s3cr3t
+### 85
+- run: gh issue list                 # works: same repo
+  env:
+    GH_TOKEN: ${{ github.token }}
+- run: gh issue list -R octo-org/other   # fails: another repo
+  env:
+    GH_TOKEN: ${{ github.token }}
+### 86
+- uses: actions/create-github-app-token@v2
+  id: app
+  with:
+    app-id: ${{ vars.APP_ID }}
+    private-key: ${{ secrets.APP_PRIVATE_KEY }}
+    owner: octo-org
+- run: gh pr create -R octo-org/other ...
+  env:
+    GH_TOKEN: ${{ steps.app.outputs.token }}
+### 87
+# .github/CODEOWNERS
+/.github/workflows/  @octo-org/platform-team
+### 88
+on:
+  push:
+    paths: ['src/**']
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    timeout-minutes: 15
+### 89
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: production    # required reviewers + allowed branches
+    runs-on: ubuntu-latest
+    steps: [{ run: ./deploy.sh }]
+</script>
+<script>
+{
+const DOC='https://docs.github.com/en/';
+const U={syn:'actions/reference/workflows-and-actions/workflow-syntax',ev:'actions/reference/workflows-and-actions/events-that-trigger-workflows',expr:'actions/reference/workflows-and-actions/expressions',cmd:'actions/reference/workflows-and-actions/workflow-commands',cache:'actions/reference/workflows-and-actions/dependency-caching',store:'actions/tutorials/store-and-share-data',debug:'actions/how-tos/monitor-workflows/enable-debug-logging',rerun:'actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs',dis:'actions/how-tos/manage-workflow-runs/disable-and-enable-workflows',tmpl:'actions/how-tos/reuse-automations/create-workflow-templates',reuse:'actions/how-tos/reuse-automations/reuse-workflows',env:'actions/reference/workflows-and-actions/deployments-and-environments',custom:'actions/concepts/workflows-and-actions/custom-actions',meta:'actions/reference/workflows-and-actions/metadata-syntax',manage:'actions/how-tos/create-and-publish-actions/manage-custom-actions',mkt:'actions/how-tos/create-and-publish-actions/publish-in-github-marketplace',secure:'actions/reference/security/secure-use',access:'actions/how-tos/manage-runners/self-hosted-runners/manage-access',shr:'actions/reference/runners/self-hosted-runners',secrets:'actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets',orgpol:'organizations/managing-organization-settings/disabling-or-limiting-github-actions-for-your-organization',larger:'actions/concepts/runners/larger-runners',billing:'billing/concepts/product-billing/github-actions',remove:'actions/how-tos/manage-runners/self-hosted-runners/remove-runners',ret:'organizations/managing-organization-settings/configuring-the-retention-period-for-github-actions-artifacts-and-logs-in-your-organization',oidc:'actions/reference/security/oidc',attest:'actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations',token:'actions/concepts/security/github_token'};
+const C=[
+[0,'Where must workflow files live?','In `.github/workflows/`, with a `.yml` or `.yaml` extension.','syn'],
+[0,'What does a job need at a minimum?','`runs-on` and `steps`. A job that calls a reusable workflow uses `uses:` instead.','syn'],
+[0,'How do you run a workflow manually with parameters?','`on: workflow_dispatch` with `inputs` of type boolean, choice, number, environment or string.','syn'],
+[0,'Which time zone does `schedule` use, and on which branch does it run?','UTC by default (an optional time zone can be set), with POSIX cron syntax. It runs on the latest commit of the default branch, at most once every 5 minutes.','ev'],
+[0,'Can you use `branches` and `branches-ignore` on the same event?','No. To exclude something, use `branches` with negative patterns such as `!release/**`.','syn'],
+[0,'How do you make one job wait for another?','With `needs: [build]`. Without `needs`, jobs run in parallel.','syn'],
+[0,'If a job you depend on fails, does your job run?','No, it is skipped, unless its `if` uses a status check function such as `always()`.','syn'],
+[0,'What does `fail-fast` do in a matrix?','It defaults to `true`: if one combination fails, the in-progress and queued ones are cancelled.','syn'],
+[0,'What are `include` and `exclude` for in a matrix?','`include` adds combinations or extra properties; `exclude` removes combinations (a partial match is enough). Up to 256 jobs per run.','syn'],
+[0,'How do you prevent two deployments at once and cancel the older one?','With `concurrency: { group: deploy-${{ github.ref }}, cancel-in-progress: true }`. Pending runs in the group are replaced anyway.','syn'],
+[0,'What is the default job timeout on a GitHub-hosted runner?','360 minutes (6 hours). Change it with `timeout-minutes`.','syn'],
+[0,'How do you pass a value from one step to another?','`echo "ver=1.2" >> $GITHUB_OUTPUT`, then read `steps.<id>.outputs.ver`. The step needs an `id`.','cmd'],
+[0,'How do you pass a value from one job to another?','Declare it in `jobs.<id>.outputs`, mapped to a step output, and read it with `needs.<job>.outputs.x`.','syn'],
+[0,'How do you set an environment variable for the following steps?','`echo "NAME=value" >> $GITHUB_ENV`. All later steps see it; the step that writes it does not.','cmd'],
+[0,'How do you write Markdown to the run summary?','`echo "### Done" >> $GITHUB_STEP_SUMMARY`.','cmd'],
+[0,'Which `env` wins if it is set at workflow, job and step level?','The step one. The most specific level wins: step > job > workflow.','syn'],
+[0,'What condition does a step have when there is no `if`?','`success()`: it runs only if the previous steps succeeded.','expr'],
+[0,'What is `services:` used for in a job?','It hosts service containers (Postgres, Redis…) on a Docker network the runner creates, reachable while the job runs.','syn'],
+[0,'Which trigger makes a workflow reusable?','`on: workflow_call`, with its own `inputs`, `secrets` and `outputs`.','reuse'],
+[0,'How do you trigger a workflow when another one finishes?','`on: workflow_run` with `workflows: [CI]` and `types: [completed]`; check `github.event.workflow_run.conclusion` for success.','ev'],
+[0,'How do you trigger a workflow from an external system?','With `repository_dispatch` (`event_type` and `client_payload`) or by calling the `workflow_dispatch` REST API.','ev'],
+[0,'Which function builds a cache key from the lockfile?','`hashFiles(\'**/package-lock.json\')`.','cache'],
+[0,'What are `&name` and `*name` in a workflow?','YAML anchors and aliases: define a block once and reuse it. They are listed in the January 2026 skills outline.','syn'],
+[0,'What replaces the `::set-output` command?','Writing to the `$GITHUB_OUTPUT` environment file.','cmd'],
+[1,'Artifacts or cache: which one passes the build output to the deploy job?','Artifacts (`upload-artifact` / `download-artifact`): they share data between jobs and keep it after the run. Cache is for reusing dependencies across runs.','store'],
+[1,'How long are artifacts and logs kept by default?','90 days. Change it in the repository or organization settings, or with `retention-days` when uploading one artifact.','ret'],
+[1,'What does the cache key need, and how do you get the most hits?','A `key` that changes when dependencies change (for example a lockfile hash), plus `restore-keys` as fallbacks. `setup-node` can cache npm, Yarn or pnpm with `cache:`.','cache'],
+[1,'What is `restore-keys` for in `actions/cache`?','Fallback partial keys used when there is no exact match for `key`.','cache'],
+[1,'How do you enable debug logging?','Set the secret or variable `ACTIONS_STEP_DEBUG=true` (steps) and `ACTIONS_RUNNER_DEBUG=true` (runner), or re-run with "Enable debug logging".','debug'],
+[1,'How do you create a collapsible group in the log?','`echo "::group::Title"` … `echo "::endgroup::"`.','cmd'],
+[1,'How do you hide a value in the logs that is not a secret?','`echo "::add-mask::$VALUE"`.','cmd'],
+[1,'How do you create an error annotation on a file and line?','`echo "::error file=app.js,line=10::Message"`. `::warning` and `::notice` also exist.','cmd'],
+[1,'What re-run options exist?','Re-run all jobs, only failed jobs, or a single job. Re-running failed or specific jobs also re-runs the jobs that depend on them. Debug logging is optional.','rerun'],
+[1,'What is the difference between disabling and deleting a workflow?','Disabling keeps the file and history (it does not cancel existing runs); re-enable with the UI or `gh workflow enable`. Deleting removes the `.yml` from the repository.','dis'],
+[1,'Why does a `schedule` workflow stop running on its own?','In public repositories it is disabled automatically after 60 days with no repository activity.','dis'],
+[1,'What is the URL of a workflow status badge?','`https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg`, optionally with `?branch=main`.','syn'],
+[1,'Where do an organization\'s workflow templates live?','In the organization\'s `.github` repository, directory `workflow-templates`, each with a matching `.properties.json` file (`name` and `description` required).','tmpl'],
+[1,'How do you call a reusable workflow and pass all your secrets?','At job level: `uses: org/repo/.github/workflows/x.yml@v1` with `secrets: inherit`. Works within the same organization or enterprise.','reuse'],
+[1,'What protection rules can an environment have?','Required reviewers (up to 6 users or teams), a wait timer, and the branches or tags allowed to deploy.','env'],
+[1,'How do you view the log of a failed run with the CLI?','`gh run view <id> --log-failed` (or `--log` for everything).','rerun'],
+[1,'A pull request from a fork cannot see your secrets. Is that a bug?','No. It is expected: forks get no secrets except `GITHUB_TOKEN`, which is read-only.','ev'],
+[1,'A 3 OS × 2 versions matrix: how many jobs does it create?','6 jobs, one per combination, unless `exclude` or `include` change it.','syn'],
+[2,'What are the three types of actions?','JavaScript, Docker container and composite.','custom'],
+[2,'Which action type runs only on Linux runners?','The Docker container action.','custom'],
+[2,'Which action type is fastest and cross-platform?','JavaScript: it runs directly on Linux, macOS and Windows runners. Docker actions are slower because the image is built or pulled.','custom'],
+[2,'Which fields are required in `action.yml`?','`name`, `description` and `runs`.','meta'],
+[2,'How do you declare `runs` for a JavaScript action?','`using: node20` (or `node24`) and `main: dist/index.js`; `pre` and `post` are optional.','meta'],
+[2,'What does every `run:` step inside a composite action require?','A `shell:` (for example `bash`).','meta'],
+[2,'How do inputs reach the action code?','As `INPUT_<NAME>` environment variables in upper case; with the toolkit, `core.getInput(\'name\')`.','cmd'],
+[2,'How do you fail a JavaScript action?','`core.setFailed(\'msg\')`, or exit with a non-zero code.','cmd'],
+[2,'What is required to publish to GitHub Marketplace?','A public repository with a single `action.yml` (or `action.yaml`) at the root, a unique name, and publishing when you draft a release. Keep only the files the action needs in the repository.','mkt'],
+[2,'What is `branding` for in `action.yml`?','It sets the icon and colour shown on Marketplace.','meta'],
+[2,'What is the safest way to reference an action?','The full-length commit SHA: it is immutable, while tags can be moved. A dependency lockfile, where adopted, protects even more.','secure'],
+[2,'What versioning strategy is recommended for an action?','Semver tags (`v1.2.3`) plus a major tag (`v1`) moved to the current release.','manage'],
+[2,'Composite action or reusable workflow: which one is called from a step?','The composite action. A reusable workflow is called directly within a job.','reuse'],
+[2,'How do you configure a Docker action?','`runs.using: docker`, `image: Dockerfile` or `docker://image:tag`, plus optional `entrypoint` and `args`.','meta'],
+[2,'How do you use an action stored in the same repository?','`uses: ./.github/actions/my-action`, after `actions/checkout`.','syn'],
+[2,'How do you share a private action with other repositories in the organization?','In the action repository settings, Actions > Access: allow access from repositories in the organization or enterprise.','manage'],
+[2,'What must you do with `node_modules` in a JavaScript action?','Commit it, or bundle everything into `dist/` (for example with `ncc`), because the runner does not run `npm install`.','custom'],
+[3,'At which levels can a self-hosted runner be registered?','Repository, organization or enterprise.','shr'],
+[3,'What are runner groups for?','Controlling which repositories and workflows can use a set of runners. They exist at organization and enterprise level.','access'],
+[3,'Why avoid self-hosted runners on public repositories?','The docs say they should almost never be used there: a pull request from a fork could run malicious code on your machine.','secure'],
+[3,'What network access does a self-hosted runner need?','Outbound HTTPS over port 443 to GitHub. The runner polls for jobs, so you open no inbound ports for it.','shr'],
+[3,'How do you pick a runner by its labels?','`runs-on: [self-hosted, linux, x64, gpu]`: the job runs on a runner that matches all the labels.','syn'],
+[3,'What is an ephemeral runner?','One that GitHub de-registers automatically after it processes one job. ARC on Kubernetes is the recommended way to autoscale them.','shr'],
+[3,'When is a self-hosted runner removed automatically?','After more than 14 days without connecting to GitHub (ephemeral runners: more than 1 day).','remove'],
+[3,'How do you get static IPs with GitHub-hosted runners?','Use larger runners with static IP addresses (Linux and Windows only).','larger'],
+[3,'Where can you see the software preinstalled on GitHub-hosted runners?','In the `actions/runner-images` repository, which publishes each image with its software list and SBOM.','secure'],
+[3,'A secret with the same name exists at organization, repository and environment level. Which wins?','The environment one. Precedence is environment > repository > organization.','secrets'],
+[3,'What are the secret limits?','48 KB per secret; 1,000 per organization; 100 per repository and 100 per environment.','secrets'],
+[3,'What options does the organization allowed-actions policy have?','All actions; only the owner\'s actions; or the owner\'s plus selected ones (created by GitHub, Marketplace verified creators, and an allow or block list).','orgpol'],
+[3,'Which repositories can an organization secret be limited to?','All, private only, or a selected list.','secrets'],
+[3,'Which standard GitHub-hosted runner costs the most per minute?','macOS. Per-minute rates: about $0.006 Linux 2-core, $0.010 Windows 2-core and $0.062 macOS (private repositories; standard runners are free for public ones).','billing'],
+[3,'How long are artifacts and logs kept by default, and how far can you change it?','90 days. Between 1 and 90 days for public repositories and up to 400 days for private ones.','ret'],
+[3,'Which `GITHUB_TOKEN` settings are defined at organization or enterprise level?','The default workflow permissions (read and write, or read-only) and whether Actions can create and approve pull requests.','orgpol'],
+[3,'Where does an organization set artifact and log retention?','In Settings > Actions > General; the higher level caps the lower one.','ret'],
+[4,'How do you prevent script injection from issue or pull request data?','Never put `${{ github.event.issue.title }}` inside `run:`. Pass it through an intermediate `env:` variable and use it as `"$TITLE"`.','secure'],
+[4,'What is the risk of `pull_request_target`?','It may have write access and secrets. If you check out and run the pull request code, a fork can steal them.','secure'],
+[4,'Which permission does a job need to use OIDC?','`permissions: id-token: write`.','oidc'],
+[4,'What does OIDC give you over storing cloud credentials?','No long-lived secrets: the cloud issues short-lived tokens after trusting the GitHub token.','oidc'],
+[4,'How do you limit which workflows can assume a role through OIDC?','With conditions on the `sub` claim (for example `repo:octo-org/octo-repo:environment:production`). Repositories created after 15 July 2026 use an immutable format with IDs.','oidc'],
+[4,'If you declare `permissions: contents: read`, what happens to the other permissions?','They become `none`. You only get what you declare.','syn'],
+[4,'How do you generate build provenance attestations?','With `actions/attest` and the `id-token: write`, `attestations: write` and `contents: read` permissions. Verify them with `gh attestation verify`.','attest'],
+[4,'How do you keep SHA-pinned actions up to date?','With Dependabot version updates, `package-ecosystem: github-actions`. It supports SHA pins.','secure'],
+[4,'Why not store a whole JSON blob as a single secret?','Log masking can fail with structured data. Use one secret per value.','secure'],
+[4,'Which repositories can the `GITHUB_TOKEN` access?','Only the repository that contains the workflow.','token'],
+[4,'What do you use to let a workflow write to another repository?','A GitHub App installation token (or a PAT). `GITHUB_TOKEN` only has access to its own repository.','token'],
+[4,'How do you protect changes to workflow files?','With CODEOWNERS on `.github/workflows/`, so changes first need approval from a designated reviewer.','secure'],
+[4,'Which three settings avoid unnecessary runs and minutes?','`paths` / `paths-ignore` filters, `concurrency` with `cancel-in-progress`, and `timeout-minutes`.','syn'],
+[4,'How do you protect deployments to production?','With an environment that has required reviewers and only allows specific branches or tags.','env']
+];
+const Q=[
+{d:0,s:'syn',q:"A workflow must run on pushes to `main`, but only when files under `src/` change. Which trigger configuration meets the requirement?",o:["`on: push: paths-ignore: ['src/**']`","`on: push: branches: [main]` with `paths: ['src/**']`","`on: push` plus `if: contains(github.event.paths, 'src/')` on every job","`on: pull_request: branches: [main]` with `paths: ['src/**']`"],a:[1],e:"When you combine `branches` and `paths` on the same event, the workflow runs only when both filters are satisfied. `paths-ignore` does the opposite, there is no `github.event.paths`, and `pull_request` does not fire on pushes."},
+{d:0,s:'syn',q:"Given the workflow below, the `build` job fails. What happens to `deploy`?",c:"jobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: make build\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy.sh",o:["It runs anyway because it is a separate job","It is skipped","It waits until `build` is re-run successfully","It fails with a dependency error"],a:[1],e:"Jobs that depend on a failed or skipped job are skipped, unless they use a status check function such as `always()` in `jobs.<job_id>.if`."},
+{d:0,s:'syn',q:"The `test` job must read a `version` value computed by a step in the `build` job. Which TWO changes are required?",o:["Declare `outputs: version: ${{ steps.ver.outputs.version }}` in the `build` job","Add `needs: build` to the `test` job","Write the value to `$GITHUB_ENV` in `build`","Upload the value as an artifact named `version`"],a:[0,1],e:"Job outputs are mapped from step outputs at job level and read by dependent jobs via `needs.build.outputs.version`. Values in `GITHUB_ENV` only reach later steps of the same job."},
+{d:0,s:'syn',q:"How many jobs does this matrix create?",c:"strategy:\n  matrix:\n    os: [ubuntu-latest, windows-latest]\n    node: [18, 20, 22]\n    exclude:\n      - os: windows-latest\n        node: 18",o:["4","5","6","7"],a:[1],e:"2 × 3 = 6 combinations, minus the one excluded combination = 5 jobs. A matrix can generate at most 256 jobs per workflow run."},
+{d:0,s:'syn',q:"Release managers must start a deployment manually from the Actions tab and pick `staging` or `production` from a drop-down. What should you use?",o:["`repository_dispatch` with a `client_payload`","`workflow_dispatch` with an input of `type: choice`","`workflow_call` with a `string` input","`schedule` with two cron expressions"],a:[1],e:"`workflow_dispatch` adds the Run workflow button. Input types are boolean, choice, number, environment and string; `choice` renders as a drop-down list."},
+{d:0,s:'ev',q:"When does a workflow with `schedule: - cron: '0 3 * * 1'` run?",o:["Every day at 03:00 in the repository owner's time zone","Every Monday at 03:00 UTC","On the 3rd of every month at 01:00 UTC","Every Monday at 03:00 in the runner's local time"],a:[1],e:"Fields are minute, hour, day of month, month, day of week. Without the optional time zone key, schedules use UTC; they run on the latest commit of the default branch, at most every 5 minutes."},
+{d:0,s:'expr',q:"A step must upload test reports even when an earlier test step fails. Which condition should the upload step use?",o:["`if: success()`","`if: always()`","`continue-on-error: true`","`if: cancelled()`"],a:[1],e:"`always()` makes the step run regardless of earlier failures (even on cancellation; the docs suggest `!cancelled()` if you want to skip cancelled runs). `continue-on-error` only stops this step's own failure from failing the job."},
+{d:0,s:'syn',q:"Only one deployment per branch may run at a time, and a newer run should cancel an older one that is still in progress. What should you add?",o:["`strategy: max-parallel: 1`","`concurrency:` with `group: deploy-${{ github.ref }}` and `cancel-in-progress: true`","`timeout-minutes: 1`","`needs:` pointing to the previous run"],a:[1],e:"`concurrency` groups runs by key and replaces pending runs in the group; `cancel-in-progress: true` also cancels the one that is running. `max-parallel` only limits matrix jobs within one run."},
+{d:0,s:'cmd',q:"Which command makes `API_URL` available as an environment variable in all later steps of the same job?",o:["`export API_URL=https://example.test`","`echo \"API_URL=https://example.test\" >> \"$GITHUB_ENV\"`","`echo \"API_URL=https://example.test\" >> \"$GITHUB_OUTPUT\"`","`echo \"::set-env name=API_URL::https://example.test\"`"],a:[1],e:"Writing to the `GITHUB_ENV` environment file makes the variable available to all subsequent steps of the job (not the step that writes it). `export` only lasts for the current step, and environment files are the documented mechanism, not the old `set-env` command."},
+{d:0,s:'expr',q:"A step should run only when the workflow was triggered by a tag that starts with `v`. Which condition is correct?",o:["`if: github.ref == 'v*'`","`if: startsWith(github.ref, 'refs/tags/v')`","`if: contains(github.event_name, 'tag')`","`if: github.ref_type == 'branch'`"],a:[1],e:"For tags, `github.ref` looks like `refs/tags/v1.2.0`, and `startsWith()` is a built-in expression function. `==` does not support wildcards."},
+{d:0,s:'syn',q:"Integration tests need a PostgreSQL database that is reachable while the job runs. What is the recommended approach?",o:["Add a `services:` entry with the `postgres` image","Create a Docker container action that starts PostgreSQL","Use `container:` with the `postgres` image for the whole job","Install PostgreSQL with a `run:` step on every runner OS"],a:[0],e:"`jobs.<job_id>.services` hosts service containers for a job on a Docker network the runner creates. `container:` would run your steps inside the database image instead."},
+{d:0,s:'syn',q:"What is the default shell for `run:` steps on a `windows-latest` runner?",o:["`cmd`","`bash`","`pwsh` (PowerShell Core)","`powershell` (Windows PowerShell 5.1)"],a:[2],e:"`pwsh` is the default shell on Windows. Override it with `shell:` on the step or `defaults.run.shell`."},
+{d:0,s:'reuse',q:"Which trigger must a workflow declare so that other workflows can call it with `jobs.<id>.uses`?",o:["`workflow_dispatch`","`workflow_run`","`workflow_call`","`repository_dispatch`"],a:[2],e:"A reusable workflow declares `on: workflow_call`, optionally with `inputs`, `secrets` and `outputs`."},
+{d:0,s:'ev',q:"A `Deploy` workflow must start automatically only after the `CI` workflow completes successfully on `main`. Which configuration is correct?",c:"on:\n  workflow_run:\n    workflows: [CI]\n    types: [completed]\n    branches: [main]",o:["The trigger above alone is enough","The trigger above plus `if: github.event.workflow_run.conclusion == 'success'` on the job","Use `needs: CI` in the deploy job","Use `on: push` with `needs: CI`"],a:[1],e:"`completed` fires whatever the conclusion, so you must check `github.event.workflow_run.conclusion`. `needs` only works between jobs of the same workflow."},
+{d:1,s:'store',q:"The `build` job produces a binary that the `deploy` job must publish. How should you pass it?",o:["Save it with `actions/cache` and restore it in `deploy`","Upload it with `actions/upload-artifact` and download it with `actions/download-artifact`","Write its path to `$GITHUB_OUTPUT`","Commit it to the repository from `build`"],a:[1],e:"Artifacts share data between jobs in a workflow and keep it after the run. Caches are for reusing dependencies across runs and are not guaranteed to be present."},
+{d:1,s:'cache',q:"`npm ci` takes four minutes on every run. Which change best reduces this time?",o:["Upload `node_modules` as an artifact at the end of each run","Cache the npm cache with a key based on `hashFiles('**/package-lock.json')`","Increase `timeout-minutes`","Run `npm ci` in a separate job that runs first"],a:[1],e:"A cache keyed on the lockfile hash is restored while dependencies do not change. `actions/setup-node` can also do this with `cache: npm`. Artifacts do not carry over between runs."},
+{d:1,s:'debug',q:"A step fails intermittently and you need more detailed logs without editing the workflow file. Which TWO actions help?",o:["Re-run the jobs with Enable debug logging","Set a repository secret or variable `ACTIONS_STEP_DEBUG` to `true`","Set `CI=false` in the repository settings","Change `runs-on` to a larger runner"],a:[0,1],e:"Both enable step debug logging. `ACTIONS_RUNNER_DEBUG` adds runner diagnostic logs."},
+{d:1,s:'dis',q:"A scheduled workflow in a public repository stopped running, and nothing in it changed. What is the most likely cause?",o:["The cron expression expired after 30 runs","Scheduled workflows are disabled after 60 days without repository activity","The `GITHUB_TOKEN` expired","Public repositories cannot use `schedule`"],a:[1],e:"In public repositories, scheduled workflows are automatically disabled when there has been no repository activity for 60 days. Re-enable them from the Actions tab."},
+{d:1,s:'rerun',q:"Two jobs of a 12-job matrix failed because of a flaky network. What is the most efficient way to retry them?",o:["Re-run all jobs","Re-run failed jobs","Push an empty commit","Cancel and delete the workflow run"],a:[1],e:"Re-run failed jobs runs only the failed jobs, plus any jobs that depend on them, and keeps the successful results."},
+{d:1,s:'store',q:"A large debugging artifact should be kept for 3 days, while other artifacts keep the repository default. What should you do?",o:["Change the repository retention setting to 3 days","Set `retention-days: 3` on that `upload-artifact` step","Delete it with a scheduled workflow after 3 days","Store it with `actions/cache` instead"],a:[1],e:"`retention-days` overrides retention for one artifact; it cannot exceed the limit set by the repository, organization or enterprise."},
+{d:1,s:'tmpl',q:"Your organization wants every team to see approved workflow templates when they click New workflow. Where should you put them?",o:["In `.github/workflows/` of every repository","In the `workflow-templates` directory of the organization's `.github` repository, each with a `.properties.json` file","In a GitHub Marketplace listing","In the organization's README"],a:[1],e:"Organization workflow templates live in the `.github` repository, directory `workflow-templates`. Each template needs a metadata file with the same name and the `.properties.json` suffix, with `name` and `description`."},
+{d:1,s:'reuse',q:"A caller workflow wants to pass all of its secrets to a reusable workflow in the same organization. What should it use?",o:["`env: ${{ secrets }}`","`secrets: inherit` on the calling job","`with: secrets: all`","Nothing; secrets are always passed automatically"],a:[1],e:"`secrets: inherit` works for reusable workflows in the same organization or enterprise. Secrets are passed only to the directly called workflow; otherwise list each one under `secrets:`."},
+{d:1,s:'env',q:"Deployments to production must wait until someone from the release team approves them. What should you configure?",o:["A branch protection rule that requires pull request reviews","An environment named `production` with required reviewers, referenced by `environment: production` in the job","`if: github.actor == 'release-team'`","A `workflow_dispatch` input named `approved`"],a:[1],e:"Environment protection rules include required reviewers (up to six users or teams), a wait timer and deployment branch and tag rules. The job pauses until they are satisfied."},
+{d:1,s:'ev',q:"A workflow triggered by `pull_request` from a fork fails because `secrets.NPM_TOKEN` is empty. What is the explanation?",o:["The secret was deleted","Secrets are not passed to workflows triggered from forks, by design","The fork owner must re-create the secret in the base repository","`NPM_TOKEN` is a reserved name"],a:[1],e:"For security, workflows from fork pull requests receive no secrets except `GITHUB_TOKEN`, which is read-only. This is expected behaviour."},
+{d:1,s:'dis',q:"You need to stop a noisy workflow for a week without deleting it or losing its history. What should you do?",o:["Delete the workflow file and restore it later","Disable the workflow from the Actions tab or with `gh workflow disable`","Delete all past runs","Remove the `on:` block"],a:[1],e:"Disabling a workflow keeps its file and run history (it does not cancel existing runs) and you can re-enable it with `gh workflow enable` or from the UI."},
+{d:2,s:'custom',q:"An action must run on Linux, Windows and macOS runners and start as fast as possible. Which type should you build?",o:["Docker container action","JavaScript action","Composite action that runs a Docker image","A reusable workflow"],a:[1],e:"JavaScript actions run directly on the runner on Linux, macOS and Windows. Docker container actions are slower because the image must be built or pulled."},
+{d:2,s:'custom',q:"An action needs specific versions of several CLI tools and only has to run on Linux runners. Which type gives the most control over its environment?",o:["JavaScript action","Docker container action","Composite action","Reusable workflow"],a:[1],e:"A Docker container action packages its environment in an image. Docker container actions can only run on runners with a Linux operating system."},
+{d:2,s:'reuse',q:"Several repositories repeat the same four shell steps. You want to call them with a single step. What should you create?",o:["A reusable workflow","A composite action","A workflow template","A Docker container action"],a:[1],e:"A composite action groups steps and is used with `uses:` in a step. A reusable workflow is called directly within a job, not from a step."},
+{d:2,s:'meta',q:"A composite action fails to load with \"Required property is missing: shell\". How do you fix it?",c:"runs:\n  using: composite\n  steps:\n    - run: ./scripts/lint.sh",o:["Add `shell: bash` to the `run` step","Change `using: composite` to `using: node20`","Add `defaults: run: shell: bash` in the calling workflow","Add `#!/bin/bash` to the top of `lint.sh`"],a:[0],e:"In composite actions, `shell` is required whenever a step sets `run`. The caller's defaults do not apply inside the action."},
+{d:2,s:'meta',q:"Which THREE keys are required in an `action.yml` metadata file?",o:["`name`","`description`","`runs`","`inputs`","`branding`"],a:[0,1,2],e:"`name`, `description` and `runs` are required. `inputs`, `outputs`, `author` and `branding` are optional."},
+{d:2,s:'cmd',q:"Inside a JavaScript action, how do you read an input named `token`?",o:["`process.argv.token`","`core.getInput('token')` from `@actions/core`","`github.inputs.token`","`process.env.token`"],a:[1],e:"Inputs are exposed as `INPUT_TOKEN` environment variables; `core.getInput('token')` reads them for you."},
+{d:2,s:'secure',q:"What is the most secure way to reference a third-party action in a workflow?",o:["`uses: owner/action@main`","`uses: owner/action@v3`","`uses: owner/action@<full-length commit SHA>`","`uses: owner/action@latest`"],a:[2],e:"Of these options, only a full-length commit SHA is immutable; branches and tags can be moved. The docs add that a dependency lockfile, where adopted, gives even stronger protection."},
+{d:2,s:'mkt',q:"What is required to publish an action to GitHub Marketplace?",o:["A private repository with internal visibility","A public repository with a single action metadata file at its root, published by creating a release","An organization-owned repository with a `marketplace.yml` file","The action stored in `.github/actions/` of any repository"],a:[1],e:"Marketplace actions need a public repository with a single `action.yml` or `action.yaml` at the root. You publish when you draft a release and tick Publish this Action to the GitHub Marketplace. The repository should contain only the files the action needs."},
+{d:2,s:'manage',q:"You released `v2.3.1`. Users who reference `@v2` should receive it automatically. What should you do?",o:["Create a branch called `v2`","Move the `v2` major tag to the commit of `v2.3.1`","Ask users to switch to `@latest`","Delete the older `v2.x` tags"],a:[1],e:"The docs recommend semantic version tags and moving the major version tag (for example `v2`) to the Git ref of the current release."},
+{d:2,s:'syn',q:"How does a workflow use an action stored in `.github/actions/setup-env` of the same repository?",o:["`uses: setup-env` without checking out","`actions/checkout` first, then `uses: ./.github/actions/setup-env`","`uses: ${{ github.repository }}/setup-env@main`","Local actions are not supported"],a:[1],e:"Local actions are referenced by a path relative to the workspace, so the repository must be checked out first."},
+{d:2,s:'cmd',q:"A JavaScript action must return a value that later steps can read. Which call should it use?",o:["`core.exportVariable('result', value)`","`core.setOutput('result', value)`","`console.log('result=' + value)`","`core.saveState('result', value)`"],a:[1],e:"`setOutput` writes to `GITHUB_OUTPUT` (read as `steps.<id>.outputs.result`). `exportVariable` writes to `GITHUB_ENV`, and `saveState` writes to `GITHUB_STATE` for the action's own `post` step."},
+{d:3,s:'access',q:"Self-hosted runners with GPUs must be usable only by three repositories of the organization. What should you configure?",o:["Labels named after the three repositories","A runner group with access limited to those three repositories","Repository-level runners registered three times","An organization secret listing the repositories"],a:[1],e:"Organization owners can choose which repositories, and which workflows, can access a runner group."},
+{d:3,s:'shr',q:"Which network access does a self-hosted runner need to communicate with GitHub.com?",o:["Inbound HTTPS (443) from GitHub's IP ranges","Outbound HTTPS (443) to GitHub","Inbound SSH (22) from GitHub","A site-to-site VPN to GitHub"],a:[1],e:"The host must be able to make outbound HTTPS connections over port 443. The runner polls GitHub for jobs, so you do not open inbound ports for it."},
+{d:3,s:'syn',q:"A job must run on a self-hosted Linux runner that has the custom label `gpu`. Which `runs-on` value is correct?",o:["`runs-on: gpu-latest`","`runs-on: [self-hosted, linux, gpu]`","`runs-on: self-hosted/gpu`","`runs-on: { group: gpu }` only"],a:[1],e:"With an array of labels, the job runs on any runner that matches all of the specified values."},
+{d:3,s:'secure',q:"Why should you avoid self-hosted runners for public repositories?",o:["They do not support Linux","A pull request from a fork could run untrusted code on your machine and network","Public repositories are limited to 10 self-hosted runners","They cannot read secrets"],a:[1],e:"The docs say self-hosted runners should almost never be used for public repositories: anyone can open a pull request and compromise the environment."},
+{d:3,s:'shr',q:"You need runners on Kubernetes that scale with demand and use a clean environment for every job. What should you use?",o:["Larger runners","Actions Runner Controller (ARC) with ephemeral runners","A single self-hosted runner with a big VM","GitHub-hosted runners with `max-parallel`"],a:[1],e:"ARC is the recommended Kubernetes solution for autoscaling self-hosted runners. An ephemeral runner is de-registered automatically after it processes one job."},
+{d:3,s:'secrets',q:"A secret named `API_KEY` exists at organization, repository and `production` environment level. A job declares `environment: production`. Which value does it get?",o:["The organization secret","The repository secret","The `production` environment secret","The job fails because of the conflict"],a:[2],e:"When organization, repository and environment all have a secret with the same name, the environment-level secret takes precedence."},
+{d:3,s:'secrets',q:"An organization secret should be available to only three repositories. What should you do?",o:["Create the secret in each of the three repositories","Set the organization secret's repository access to selected repositories and choose them","Prefix the secret name with the repository names","Use a variable instead of a secret"],a:[1],e:"Organization secrets can be granted to all repositories, only private repositories, or a specified list. Limits: 48 KB per secret; 1,000 per organization; 100 per repository and per environment."},
+{d:3,s:'orgpol',q:"Organization `contoso` policy: allow only its own actions, actions created by GitHub, actions from Marketplace verified creators, and `acme/lint@*`. Which setting meets this?",o:["Allow all actions and reusable workflows","Allow contoso actions and reusable workflows","Allow contoso, and select non-contoso, actions and reusable workflows, with Allow actions created by GitHub, Allow actions by Marketplace verified creators and `acme/lint@*` in the specified list","Disable GitHub Actions and use self-hosted runners"],a:[2],e:"The select policy combines the owner's own actions with GitHub-created actions, verified creators and an allow or block list of specified actions and reusable workflows."},
+{d:3,s:'larger',q:"A partner firewall accepts only known IP addresses. Your Linux jobs run on GitHub-hosted runners. What should you use?",o:["Standard GitHub-hosted runners with the published IP ranges","Larger runners with static IP addresses","`runs-on: ubuntu-latest` with `ip: static`","A proxy defined with `env: HTTP_PROXY` only"],a:[1],e:"Larger runners can be assigned static IP addresses (Linux and Windows larger runners only). Standard runners use a large, changing range of addresses."},
+{d:3,s:'secure',q:"Where can you check which software is preinstalled on GitHub-hosted runner images?",o:["In the `actions/runner-images` repository, which publishes each image and its software list","In the organization's billing page","In `/etc/github/versions` on the runner only","Nowhere; it is not documented"],a:[0],e:"GitHub maintains the images in `actions/runner-images`, with release notes and SBOMs for each image. The Set up job section of every job log also shows the image used."},
+{d:3,s:'orgpol',q:"Security asks that `GITHUB_TOKEN` defaults to read-only permissions in every repository of the organization. Where do you set this?",o:["In each workflow with `permissions: read-all` only","In the organization's Actions settings, under Workflow permissions","In branch protection rules","In the runner group settings"],a:[1],e:"Organization Workflow permissions set the default token access and whether Actions can create and approve pull requests. Workflows can still adjust scopes with `permissions:` within that policy."},
+{d:3,s:'ret',q:"Without changing any settings, how long are workflow artifacts and logs kept?",o:["30 days","90 days","400 days","Until the repository is deleted"],a:[1],e:"Artifacts and logs are retained for 90 days by default. Retention can be set between 1 and 90 days for public repositories and up to 400 days for private ones."},
+{d:3,s:'billing',q:"On a private repository, which standard GitHub-hosted runner costs the most per minute?",o:["Linux 2-core","Windows 2-core","macOS","They all cost the same"],a:[2],e:"Billing uses per-minute rates: Linux 2-core is about $0.006, Windows 2-core about $0.010 and macOS about $0.062 per minute. Standard runners are free for public repositories."},
+{d:3,s:'remove',q:"A self-hosted runner has been switched off for several weeks. What happens to its registration?",o:["It is kept forever","It is removed automatically after 14 days without connecting","It is removed after 24 hours","It is converted into a GitHub-hosted runner"],a:[1],e:"A self-hosted runner that has not connected for more than 14 days is removed automatically; an ephemeral runner after more than 1 day."},
+{d:4,s:'secure',q:"Which change removes the script-injection risk in this step?",c:"- run: echo \"Title: ${{ github.event.pull_request.title }}\"",o:["Wrap the expression in single quotes","Pass the value through `env: TITLE: ${{ github.event.pull_request.title }}` and use `\"$TITLE\"` in the script","Add `continue-on-error: true`","Move the step to a separate job"],a:[1],e:"Expressions are expanded before the shell runs, so a crafted title becomes code. The docs' preferred fix is an intermediate environment variable, which the shell treats as data."},
+{d:4,s:'secure',q:"A workflow uses `pull_request_target`, checks out the pull request head and runs `npm test`. What is the main risk?",o:["Tests run twice","Code from a fork runs with access to secrets and a write-scoped token","The workflow cannot read the base branch","`npm test` is not allowed on that event"],a:[1],e:"`pull_request_target` may have repository write access and access to secrets, so such workflows must not check out and run untrusted code."},
+{d:4,s:'oidc',q:"A job logs in to Azure with OpenID Connect instead of a stored client secret. Which permission must it have?",o:["`contents: write`","`id-token: write`","`deployments: write`","`actions: write`"],a:[1],e:"The job or workflow must grant `id-token: write` so GitHub's OIDC provider can issue a token that the cloud exchanges for a short-lived credential."},
+{d:4,s:'oidc',q:"With OIDC, a cloud role must be assumable only by jobs that deploy to the `production` environment of `contoso/web`. What should you configure?",o:["A repository secret containing the role name","A trust condition on the token's `sub` claim, such as `repo:contoso/web:environment:production`","`if: github.environment == 'production'` in the workflow","A larger runner with a static IP"],a:[1],e:"The cloud trust policy checks token claims; `sub` includes the repository and the environment or ref. Repositories created after 15 July 2026 use an immutable `sub` format that also includes owner and repository IDs."},
+{d:4,s:'syn',q:"A workflow declares the block below. A later step fails when it tries to comment on the pull request. Why?",c:"permissions:\n  contents: read",o:["`contents: read` blocks all API calls","Every permission not listed is set to `none`, so `pull-requests: write` is missing","Comments require a personal access token","`GITHUB_TOKEN` cannot comment on pull requests"],a:[1],e:"If you specify access for any permission, all unspecified permissions are set to `none`. Add `pull-requests: write` where it is needed."},
+{d:4,s:'attest',q:"A job generates build provenance attestations with `actions/attest`. Which TWO permissions does it need besides `contents: read`?",o:["`id-token: write`","`attestations: write`","`packages: read`","`security-events: write`"],a:[0,1],e:"Attestations need `id-token: write` and `attestations: write` (plus `packages: write` for container images). Verify them with `gh attestation verify`."},
+{d:4,s:'secure',q:"You pin every action to a full commit SHA. How do you keep these pins up to date with little effort?",o:["Switch back to `@main`","Enable Dependabot version updates with `package-ecosystem: github-actions`","Delete the actions cache weekly","Use a scheduled workflow that runs `git pull`"],a:[1],e:"Dependabot version updates support actions referenced by commit SHA and open pull requests to update them."},
+{d:4,s:'token',q:"A workflow in repository A must push a commit to repository B. What is the recommended credential?",o:["`GITHUB_TOKEN` with `contents: write`","A GitHub App installation token scoped to repository B","A classic PAT of an organization owner","The repository B deploy key stored in a public variable"],a:[1],e:"The `GITHUB_TOKEN` permissions are limited to the repository that contains the workflow. For more access, use a GitHub App installation token (or, less ideally, a PAT)."},
+{d:4,s:'syn',q:"Documentation-only changes trigger a 20-minute build. How do you avoid wasting minutes?",o:["Add `paths-ignore: ['docs/**']` to the trigger","Set `timeout-minutes: 1`","Use `if: always()`","Change the runner to macOS"],a:[0],e:"When all changed paths match `paths-ignore` patterns, the workflow does not run."},
+{d:4,s:'secure',q:"How can you make sure changes to workflow files are always reviewed by the platform team?",o:["Store workflows in a private branch","Add `.github/workflows/` to CODEOWNERS and require code owner review on the default branch","Disable Actions for all users except admins","Encrypt workflow files with a secret"],a:[1],e:"The docs suggest CODEOWNERS for `.github/workflows` so proposed changes first need approval from a designated reviewer."}
+];
+const EX={};document.getElementById('ex').textContent.replace(/\r/g,'').split(/^### (\d+)\n/m).slice(1).forEach((v,k,a)=>{if(k%2===0)EX[+v]=a[k+1].replace(/\n+$/,'')});
+const G=[
+{d:1,s:'store',t:'Artifact or cache?',z:['Artifact','Cache'],c:[['Pass the build output to the deploy job',0],['Reuse dependencies between runs',1],['Keep a test report after the run',0],['Key built with hashFiles() of the lockfile',1],['upload-artifact / download-artifact',0],['restore-keys as a fallback',1]],e:'Artifacts share files between jobs and keep them after the run. The cache speeds up later runs by reusing dependencies.'},
+{d:2,s:'custom',t:'Which type of action?',z:['JavaScript','Docker','Composite'],c:[['Runs only on Linux runners',1],['Fastest, runs on Linux, Windows and macOS',0],['Groups several steps; each run: needs shell:',2],['runs.using: node20',0],['runs.image: Dockerfile',1],['runs.using: composite',2]],e:'Docker actions run only on Linux. JavaScript actions run directly on every OS. Composite actions bundle steps.'},
+{d:2,s:'reuse',t:'Composite action or reusable workflow?',z:['Composite action','Reusable workflow'],c:[['Called from a step',0],['Called with jobs.<id>.uses',1],['Contains whole jobs with runs-on',1],['Triggered by on: workflow_call',1],['Defined in action.yml',0],['Can receive secrets: inherit',1]],e:'A composite action is a step that groups steps. A reusable workflow is called by a job and runs whole jobs.'},
+{d:0,s:'cmd',t:'Which environment file?',z:['$GITHUB_OUTPUT','$GITHUB_ENV','$GITHUB_STEP_SUMMARY','$GITHUB_PATH'],c:[['Value read as steps.<id>.outputs.x',0],['Variable for the following steps',1],['Markdown shown on the run page',2],['Add a tool folder to PATH',3],['Source for a job output',0],['echo "NODE_ENV=prod" >> …',1]],e:'Outputs go to GITHUB_OUTPUT, variables for later steps to GITHUB_ENV, the run summary to GITHUB_STEP_SUMMARY and PATH entries to GITHUB_PATH.'},
+{d:0,s:'expr',t:'Which status function?',z:['success()','always()','failure()','cancelled()'],c:[['Default when a step has no if:',0],['Runs even if an earlier step failed',1],['Runs only when an earlier step failed',2],['Runs only when the run was cancelled',3]],e:'Without an if, a step uses success(). always() runs regardless, failure() only after a failure and cancelled() only after a cancellation.'},
+{d:0,s:'ev',t:'Which trigger?',z:['push','workflow_dispatch','schedule','workflow_run','repository_dispatch','workflow_call'],c:[['Commits pushed to a branch',0],['A Run button with inputs',1],['Cron in UTC on the default branch',2],['After another workflow completes',3],['External system via the REST API',4],['Makes the workflow reusable',5]],e:'Each event has one job: push for commits, workflow_dispatch for manual runs, schedule for cron, workflow_run to chain, repository_dispatch from outside and workflow_call for reuse.'},
+{d:3,s:'shr',t:'GitHub-hosted or self-hosted runner?',z:['GitHub-hosted','Self-hosted'],c:[['Clean VM for every job',0],['Can reach your internal network',1],['You patch the OS and tools',1],['Avoid on public repositories',1],['Billed per minute in private repos',0],['Software listed in actions/runner-images',0]],e:'GitHub-hosted runners are fresh, managed VMs. Self-hosted runners are yours to maintain and should not be used on public repositories.'},
+{d:4,s:'secure',t:'Safe or risky?',z:['Safe','Risky'],c:[['Pin third-party actions to a full SHA',0],['${{ github.event.issue.title }} inside run:',1],['Check out the PR head in pull_request_target',1],['permissions: contents: read',0],['OIDC instead of long-lived cloud keys',0],['Self-hosted runner on a public repo',1],['A whole JSON blob in one secret',1],['CODEOWNERS on .github/workflows/',0]],e:'Least privilege, SHA pinning, OIDC and reviewed workflows are safe. Untrusted input in run:, running fork code with secrets and public self-hosted runners are risky.'}
+];
+const DN=['Author and manage workflows','Consume and troubleshoot workflows','Author and maintain actions','Manage GitHub Actions for the enterprise','Secure and optimize automation'];
+const EXAM=new Date('2026-12-30T11:15:00+01:00');
+const GOAL=3,K='gh200-pocket-v1',H=window.claude?.hot;
+const IV=[0,20*60e3,864e5,3*864e5,6*864e5];
+const blank=()=>({q:{},c:{},g:{},days:{},answered:0,correct:0,last:null});
+let S=blank();
+try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v)S=Object.assign(blank(),v)}catch(e){}
+if(!S.answered&&H?.data?.answered)S=Object.assign(blank(),H.data);
+H?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const src=s=>`<a href="${DOC}${U[s]}" target="_blank" rel="noopener">Source: GitHub Docs</a>`;
+const buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
+
+function grade(store,id,ok){
+  const it=store[id]||{b:0,w:0};
+  it.b=ok?Math.min(it.b+1,4):0;if(!ok)it.w=(it.w||0)+1;
+  it.n=Date.now()+IV[it.b];store[id]=it;
+}
+function pickItems(store,total,n){
+  const now=Date.now(),all=[...Array(total).keys()];
+  const due=shuf(all.filter(i=>store[i]&&store[i].n<=now)).sort((a,b)=>store[a].b-store[b].b);
+  const fresh=shuf(all.filter(i=>!store[i]));
+  const later=all.filter(i=>store[i]&&store[i].n>now).sort((a,b)=>store[a].n-store[b].n);
+  const out=due.slice(0,Math.ceil(n*.6));
+  for(const i of fresh.concat(due,later)){if(out.length>=n)break;if(!out.includes(i))out.push(i)}
+  return shuf(out);
+}
+const weakList=()=>Object.keys(S.q).map(Number).filter(i=>S.q[i].w&&S.q[i].b<2);
+function streak(){
+  let d=new Date(),n=0;if(!S.days[day(d)])d.setDate(d.getDate()-1);
+  while(S.days[day(d)]){n++;d.setDate(d.getDate()-1)}return n;
+}
+const qi=i=>({t:'q',i}),gi=i=>({t:'g',i}),ci=i=>({t:'c',i});
+
+function home(){
+  stopTimer();show('home');
+  const now=new Date(),mid=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),left=Math.round((mid(EXAM)-mid(now))/864e5);
+  $('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  if(left>0){$('days').textContent=left;$('daysTxt').innerHTML=(left===1?'day':'days')+' to the exam<br><span class="mut small">Wed 30 Dec · 11:15</span>'}
+  else{$('days').textContent='Today';$('daysTxt').textContent=now<EXAM?'Good luck at 11:15!':'Exam done'}
+  const done=S.days[day()]||0;
+  $('goal').innerHTML=Array.from({length:GOAL},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('');
+  $('goalTxt').textContent=done>=GOAL?`${done} rounds · goal met`:`${done} of ${GOAL} rounds`;
+  $('goSub').textContent=done>=GOAL?'Goal met. One more keeps it fresh':'5 items · about 2 minutes';
+  const w=weakList().length;$('weak').disabled=!w;$('weakSub').textContent=w?`${w} question${w>1?'s':''} to fix`:'Nothing to fix yet';
+  $('tStreak').textContent=streak();$('tDone').textContent=S.answered;
+  $('tAcc').textContent=S.answered?Math.round(S.correct/S.answered*100)+'%':'–';
+  $('lastExam').textContent=S.last?`Last: ${S.last.p}% (${S.last.n} questions).`:'';
+  $('doms').innerHTML=DN.map((n,d)=>{
+    const items=Q.map((x,i)=>x.d===d?S.q[i]:0).concat(C.map((x,i)=>x[0]===d?S.c[i]:0)).filter(x=>x!==0);
+    const m=items.filter(x=>x&&x.b>=2).length,p=items.length?Math.round(m/items.length*100):0;
+    return `<div class="dom"><span>${d+1}. ${esc(n)}</span><small>${p}%</small><em><i style="width:${p}%"></i></em></div>`}).join('');
+}
+function show(id){for(const s of ['home','quiz','end'])$(s).hidden=s!==id;$('bar').hidden=id==='home';scrollTo(0,0)}
+
+let R=null,T=null;
+function stopTimer(){clearInterval(T);T=null;$('timer').hidden=true}
+function start(mode){
+  let items;
+  if(mode==='recall')items=pickItems(S.c,C.length,8).map(ci);
+  else if(mode==='weak')items=shuf(weakList()).slice(0,5).map(qi);
+  else if(mode==='sort')items=pickItems(S.g,G.length,3).map(gi);
+  else if(mode==='ex20'||mode==='ex60'){const n=mode==='ex20'?20:60,g=n/10;items=shuf(shuf(Q.map((_,i)=>i)).slice(0,n-g).map(qi).concat(shuf(G.map((_,i)=>i)).slice(0,g).map(gi)))}
+  else{const q=pickItems(S.q,Q.length,4).map(qi);q.splice(1+Math.floor(Math.random()*3),0,gi(pickItems(S.g,G.length,1)[0]));items=q}
+  if(!items.length)return;
+  R={mode,items,pos:0,res:[],log:[],exam:mode.startsWith('ex')};
+  if(R.exam){R.lim=Date.now()+items.length*100e3;$('timer').hidden=false;tick();T=setInterval(tick,1000)}
+  step();
+}
+function tick(){
+  const ms=R.lim-Date.now();
+  if(ms<=0){stopTimer();while(R.res.length<R.items.length){const it=R.items[R.res.length];R.res.push(false);R.log.push({d:it.t==='q'?Q[it.i].d:G[it.i].d,ok:false})}finish(true);return}
+  const s=Math.ceil(ms/1000);$('timer').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('timer').style.color=ms<5*60e3?'var(--bad)':'';
+}
+function bar(b1,b1on,b2){
+  $('b1').textContent=b1;$('b1').disabled=!b1on;
+  $('b2').hidden=!b2;if(b2)$('b2').textContent=b2;
+}
+function dots(){
+  const many=R.items.length>12;
+  $('dots').innerHTML=many?`<span class="mono small mut">${Math.min(R.pos+1,R.items.length)} / ${R.items.length}</span>`:R.items.map((_,i)=>`<i class="${i<R.res.length?(R.exam?'cur':R.res[i]?'ok':'bad'):i===R.pos?'cur':''}"></i>`).join('');
+}
+function step(){
+  show('quiz');const it=R.items[R.pos];R.sel=new Set();R.done=false;R.open=false;R.order=null;
+  if(it.t==='c')stepCard(it.i);else if(it.t==='g')stepGame(it.i);else stepQ(it.i);
+  dots();
+}
+function stepCard(id){
+  const [d,q]=C[id];
+  $('body').innerHTML=`<div class="panel card" id="cardp"><div class="tag">${d+1}. ${esc(DN[d])}</div><p class="q">${fmt(q)}</p><div id="ans"></div><p class="mut small" id="hint" style="margin:16px 0 0">Think of the answer, then tap.</p></div>`;
+  $('cardp').onclick=e=>{if(!e.target.closest('a,pre'))reveal()};
+  bar('Show answer',true);
+}
+function stepQ(id){
+  const x=Q[id];R.order=shuf(x.o.map((_,i)=>i));const multi=x.a.length>1;
+  $('body').innerHTML=`<div class="tag">${x.d+1}. ${esc(DN[x.d])}</div><p class="q">${fmt(x.q)}</p>${x.c?`<pre><code>${esc(x.c)}</code></pre>`:''}${multi?`<p class="pick">Choose ${x.a.length}.</p>`:''}<div class="opts" id="opts">${R.order.map((o,k)=>`<button type="button" data-o="${o}" aria-pressed="false"><b>${'ABCDE'[k]}</b><span>${fmt(x.o[o])}</span></button>`).join('')}</div><div id="fb"></div>`;
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(b&&!R.done)choose(+b.dataset.o)};
+  bar(R.exam?nextLabel():multi?`Check (0 of ${x.a.length})`:'Tap an answer',false);
+}
+const nextLabel=()=>R.pos<R.items.length-1?'Next':'Finish';
+function choose(o){
+  const x=Q[R.items[R.pos].i],n=x.a.length;
+  if(n===1){R.sel=new Set([o]);if(!R.exam){check();return}}
+  else R.sel.has(o)?R.sel.delete(o):R.sel.size<n&&R.sel.add(o);
+  for(const b of $('opts').children)b.setAttribute('aria-pressed',R.sel.has(+b.dataset.o));
+  bar(R.exam?nextLabel():`Check (${R.sel.size} of ${n})`,R.sel.size===n);
+}
+function check(){
+  const id=R.items[R.pos].i,x=Q[id];
+  const ok=x.a.length===R.sel.size&&x.a.every(a=>R.sel.has(a));
+  R.done=true;R.res.push(ok);R.log.push({d:x.d,ok});grade(S.q,id,ok);S.answered++;if(ok)S.correct++;save();
+  if(R.exam){next();return}
+  for(const b of $('opts').children){const o=+b.dataset.o;b.disabled=true;if(x.a.includes(o))b.classList.add('ok');else if(R.sel.has(o))b.classList.add('bad')}
+  $('fb').innerHTML=`<div class="fb ${ok?'good':'miss'} pop"><strong>${ok?'Correct':'Not quite'}</strong>${fmt(x.e)}<br>${src(x.s)}</div>`;
+  if(!ok)buzz(40);
+  $('fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+  dots();bar(R.pos<R.items.length-1?'Next':'See result',true);
+}
+function reveal(){
+  if(R.open)return;R.open=true;
+  const id=R.items[R.pos].i,[,,a,s]=C[id];
+  $('ans').innerHTML=`<div class="ans">${fmt(a)}${EX[id]?`<pre><code>${esc(EX[id])}</code></pre>`:''}${src(s)}</div>`;
+  $('hint').textContent='Did you know it?';
+  bar('Knew it',true,'Not yet');
+}
+function recallGrade(ok){const id=R.items[R.pos].i;R.res.push(ok);grade(S.c,id,ok);save();next()}
+
+/* drag & drop */
+let drag=null;
+function stepGame(id){
+  const g=G[id],cards=shuf(g.c.map((c,k)=>k));
+  R.g={id,left:g.c.length,miss:0,sel:null};
+  $('body').innerHTML=`<div class="tag">Drag &amp; drop · ${g.d+1}. ${esc(DN[g.d])}</div><p class="q">${esc(g.t)}</p><p class="mut small" style="margin:4px 0 12px">Drag each card onto its box, or tap a card and then a box.</p><div class="zones" id="zones">${g.z.map((z,k)=>`<div class="zone" data-z="${k}" role="button" tabindex="0"><h3>${esc(z)}</h3></div>`).join('')}</div><div class="pool" id="pool">${cards.map(k=>`<button type="button" class="chip" data-k="${k}">${fmt(g.c[k][0])}</button>`).join('')}</div><div id="fb"></div>`;
+  $('pool').addEventListener('pointerdown',down);
+  $('zones').onclick=e=>{const z=e.target.closest('.zone');if(z&&R.g.sel)drop(R.g.sel,z)};
+  $('zones').onkeydown=e=>{const z=e.target.closest('.zone');if(z&&R.g.sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();drop(R.g.sel,z)}};
+  $('pool').onclick=e=>{const c=e.target.closest('.chip');if(c&&e.detail===0)select(c)};
+  bar(`${g.c.length} cards left`,false);
+}
+function select(c){
+  if(R.g.sel)R.g.sel.classList.remove('sel');
+  R.g.sel=R.g.sel===c?null:c;if(R.g.sel)c.classList.add('sel');
+}
+function zoneAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('.zone')}
+function down(e){
+  const c=e.target.closest('.chip');if(!c||R.done)return;
+  e.preventDefault();c.setPointerCapture(e.pointerId);
+  const r=c.getBoundingClientRect();
+  drag={c,x0:e.clientX,y0:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,g:null,hot:null};
+  c.onpointermove=move;c.onpointerup=c.onpointercancel=up;
+}
+function move(e){
+  if(!drag)return;
+  if(!drag.g){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+    drag.g=drag.c.cloneNode(true);drag.g.classList.add('ghost');drag.g.classList.remove('sel');drag.g.style.width=drag.c.offsetWidth+'px';document.body.appendChild(drag.g);drag.c.classList.add('lift')}
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  const z=zoneAt(e.clientX,e.clientY);
+  if(z!==drag.hot){drag.hot?.classList.remove('hot');z?.classList.add('hot');drag.hot=z}
+  const m=60;if(e.clientY>innerHeight-m)scrollBy(0,12);else if(e.clientY<m)scrollBy(0,-12);
+}
+function up(e){
+  const d=drag;drag=null;if(!d)return;
+  d.c.onpointermove=d.c.onpointerup=d.c.onpointercancel=null;
+  if(!d.g){select(d.c);return}
+  d.g.remove();d.c.classList.remove('lift');d.hot?.classList.remove('hot');
+  if(e.type==='pointerup'){const z=zoneAt(e.clientX,e.clientY);if(z)drop(d.c,z)}
+}
+function drop(c,z){
+  const g=G[R.g.id],k=+c.dataset.k,ok=g.c[k][1]===+z.dataset.z;
+  if(R.g.sel===c){c.classList.remove('sel');R.g.sel=null}
+  if(ok){
+    const s=document.createElement('div');s.className='chip';s.innerHTML=c.innerHTML;z.appendChild(s);c.remove();
+    z.classList.remove('ok-flash');void z.offsetWidth;z.classList.add('ok-flash');buzz(15);R.g.left--;
+  }else{
+    R.g.miss++;buzz([30,40,30]);
+    z.classList.add('no');setTimeout(()=>z.classList.remove('no'),450);
+    c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+  }
+  if(R.g.left)bar(`${R.g.left} card${R.g.left>1?'s':''} left`,false);else gameDone();
+}
+function gameDone(){
+  const g=G[R.g.id],ok=R.g.miss===0;
+  R.done=true;R.res.push(ok);R.log.push({d:g.d,ok});grade(S.g,R.g.id,ok);save();
+  $('fb').innerHTML=`<div class="fb ${ok?'good':'miss'} pop"><strong>${ok?'All sorted, no mistakes':`Sorted with ${R.g.miss} mistake${R.g.miss>1?'s':''}`}</strong>${esc(g.e)}<br>${src(g.s)}</div>`;
+  $('fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+  dots();bar(R.pos<R.items.length-1?'Next':R.exam?'Finish':'See result',true);
+}
+
+function next(){R.pos++;R.pos<R.items.length?step():finish()}
+function finish(timeUp){
+  stopTimer();
+  const t=day();S.days[t]=(S.days[t]||0)+1;
+  const ok=R.res.filter(Boolean).length,n=R.res.length,done=S.days[t];
+  show('end');$('endDoms').innerHTML='';
+  if(R.exam){
+    const p=Math.round(ok/n*100);S.last={p,n};
+    $('score').textContent=p+'%';
+    $('endMsg').textContent=(timeUp?'Time is up. ':'')+(p>=80?'Exam-ready on this set':p>=70?'Close: aim for 80% or more':'Keep practising');
+    $('endSub').textContent=`${ok} of ${n} correct. The real exam asks 700/1000; a safe practice target is 80%.`;
+    $('endDoms').innerHTML='<h2>By domain</h2>'+DN.map((nm,d)=>{const l=R.log.filter(x=>x.d===d);if(!l.length)return'';const c=l.filter(x=>x.ok).length,q=Math.round(c/l.length*100);return `<div class="dom res"><span>${d+1}. ${esc(nm)}</span><small>${c}/${l.length}</small><em><i style="width:${q}%;background:${q>=75?'var(--ok)':'var(--acc)'}"></i></em></div>`}).join('')+'<p class="tip">Missed questions are now in "Fix mistakes".</p>';
+  }else{
+    $('score').textContent=`${ok}/${n}`;
+    $('endMsg').textContent=ok===n?'Perfect round':ok/n>=.6?'Nice work':'Those will come back soon';
+    $('endSub').textContent=done>=GOAL?`${done} rounds today. Daily goal met.`:`Round ${done} of ${GOAL} today.`;
+  }
+  save();bar(R.exam?'Home':'Another round',true,R.exam?null:'Home');
+}
+$('b1').onclick=()=>{
+  if(!$('end').hidden){if(R.exam){home();return}start(R.mode==='weak'&&!weakList().length?'quiz':R.mode);return}
+  const it=R.items[R.pos];
+  if(it.t==='c'){R.open?recallGrade(true):reveal();return}
+  if(it.t==='g'){if(R.done)next();return}
+  R.done?next():check();
+};
+$('b2').onclick=()=>{if(!$('end').hidden){home();return}if(R.items[R.pos].t==='c'&&R.open)recallGrade(false)};
+$('go').onclick=()=>start('quiz');$('recall').onclick=()=>start('recall');$('weak').onclick=()=>start('weak');
+$('play').onclick=()=>start('sort');$('ex20').onclick=()=>start('ex20');$('ex60').onclick=()=>start('ex60');
+$('quit').onclick=()=>{if(!R?.exam||confirm('Leave the exam? Your answers so far are kept for practice.'))home()};
+$('reset').onclick=()=>{if(confirm('Reset all progress on this device?')){S=blank();save();home()}};
+document.addEventListener('keydown',e=>{
+  if($('quiz').hidden&&$('end').hidden)return;
+  if(e.target.closest?.('.zone,.chip'))return;
+  if(e.key==='Enter'&&!$('b1').disabled){e.preventDefault();$('b1').click()}
+  else if(/^[1-5]$/.test(e.key)&&R&&R.order&&!R.done){const o=R.order[+e.key-1];if(o!==undefined)choose(o)}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)home()});
+home();
+}
+</script>
+</body>
+</html>
