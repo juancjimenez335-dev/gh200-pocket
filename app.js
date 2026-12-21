@@ -78,7 +78,7 @@ function save() {
 /* ---------- current guide ---------- */
 let G_ = null, S = blank(), R = null, T = null, drag = null;
 const Q = () => G_.Q, C = () => G_.C, GS = () => G_.G, DN = () => G_.DN;
-const qk = i => i < G_.base ? i : 'ai:' + G_.Q[i].id;
+const qk = i => i;
 const src = s => link(G_.U[s]);
 const examDate = () => { const v = S.exam != null ? S.exam : G_.exam; if (!v) return null; const d = new Date(v.length === 10 ? v + 'T09:00:00' : v); return isNaN(d) ? null : d };
 
@@ -91,7 +91,7 @@ async function useGuide(id) {
   document.documentElement.style.setProperty('--acc', g.acc);
   document.title = g.title;
   S = Object.assign(blank(), await idb.get(g.id) || {});
-  home(); loadAI(g);
+  home();
   if (await pull(g) && G_ === g) home();
 }
 
@@ -141,8 +141,7 @@ function home() {
   $('ex60s').textContent = `60 random questions · ${mins(60)} min`;
   $('tStreak').textContent = streak(); $('tDone').textContent = S.answered;
   $('tAcc').textContent = S.answered ? Math.round(S.correct / S.answered * 100) + '%' : '–';
-  const ai = Q().length - G_.base;
-  $('bank').textContent = `${G_.base} verified questions${ai ? ` + ${ai} AI-generated` : ''} · ${C().length} flashcards · ${GS().length} drag & drop sets`;
+  $('bank').textContent = `${G_.base} questions · ${C().length} flashcards · ${GS().length} drag & drop sets`;
   const h = (S.hist || []).slice(-6).reverse();
   $('histBox').hidden = !h.length;
   $('hist').innerHTML = h.map(x => `<span class="mono mut">${esc(new Date(x.t).toLocaleDateString('en-GB', {day:'numeric', month:'short'}))}</span><em><i style="width:${x.p}%;background:${x.p >= 80 ? 'var(--ok)' : 'var(--acc)'}"></i></em><span class="mono">${x.p}% <span class="mut">(${x.n})</span></span>`).join('');
@@ -194,7 +193,7 @@ function stepCard(id) {
 }
 function stepQ(id) {
   const x = Q()[id]; R.order = shuf(x.o.map((_, i) => i)); const multi = x.a.length > 1;
-  $('body').innerHTML = `<div class="tag">${x.d+1}. ${esc(DN()[x.d])}${x.ai ? ' · <span class="ai">AI-generated</span>' : ''}</div><p class="q">${fmt(x.q)}</p>${x.c ? `<pre><code>${esc(x.c)}</code></pre>` : ''}${multi ? `<p class="pick">Choose ${x.a.length}.</p>` : ''}<div class="opts" id="opts">${R.order.map((o, k) => `<button type="button" data-o="${o}" aria-pressed="false"><b>${'ABCDEFGH'[k]}</b><span>${fmt(x.o[o])}</span></button>`).join('')}</div><div id="fb"></div>`;
+  $('body').innerHTML = `<div class="tag">${x.d+1}. ${esc(DN()[x.d])}</div><p class="q">${fmt(x.q)}</p>${x.c ? `<pre><code>${esc(x.c)}</code></pre>` : ''}${multi ? `<p class="pick">Choose ${x.a.length}.</p>` : ''}<div class="opts" id="opts">${R.order.map((o, k) => `<button type="button" data-o="${o}" aria-pressed="false"><b>${'ABCDEFGH'[k]}</b><span>${fmt(x.o[o])}</span></button>`).join('')}</div><div id="fb"></div>`;
   $('opts').onclick = e => { const b = e.target.closest('button'); if (b && !R.done) choose(+b.dataset.o) };
   bar(R.exam ? nextLabel() : multi ? `Check (0 of ${x.a.length})` : 'Tap an answer', false);
 }
@@ -303,23 +302,6 @@ function finish(timeUp) {
     $('endSub').textContent = done >= GOAL ? `${done} rounds today. Daily goal met.` : `Round ${done} of ${GOAL} today.`;
   }
   save(); bar(R.exam ? 'Home' : 'Another round', true, R.exam ? null : 'Home');
-}
-
-/* ---------- AI questions (questions-ai.json, questions-kcna-ai.json) ---------- */
-function loadAI(g) {
-  if (g.aiLoaded || !g.aiFile) return; g.aiLoaded = true;
-  fetch(g.aiFile, {cache: 'no-store'}).then(r => r.ok ? r.json() : []).then(list => {
-    if (!Array.isArray(list)) return;
-    const seen = new Set(g.Q.map(x => x.id).filter(Boolean)), okUrl = u => typeof u === 'string' && g.aiHosts.some(h => u.startsWith(h));
-    for (const x of list) {
-      if (!x || typeof x.id !== 'string' || seen.has(x.id)) continue;
-      if (!Number.isInteger(x.d) || x.d < 0 || x.d >= g.DN.length || typeof x.q !== 'string' || typeof x.e !== 'string' || !okUrl(x.u)) continue;
-      if (!Array.isArray(x.o) || x.o.length < 3 || x.o.length > 5 || !x.o.every(o => typeof o === 'string')) continue;
-      if (!Array.isArray(x.a) || !x.a.length || !x.a.every(a => Number.isInteger(a) && a >= 0 && a < x.o.length) || new Set(x.a).size !== x.a.length) continue;
-      g.Q.push({d: x.d, q: x.q, c: typeof x.c === 'string' ? x.c : undefined, o: x.o, a: x.a, e: x.e, u: x.u, id: x.id, ai: true}); seen.add(x.id);
-    }
-    if (G_ === g && !$('home').hidden) home();
-  }).catch(() => {});
 }
 
 /* ---------- events ---------- */

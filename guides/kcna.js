@@ -294,7 +294,6 @@ EX[103]='apiVersion: serving.knative.dev/v1\nkind: Service\nmetadata:\n  name: h
   sub:'Kubernetes and Cloud Native Associate · CNCF',
   exam:null,
   secPerQ:90,pass:'The real exam needs 75%; a safe practice target is 80%.',
-  aiFile:'questions-kcna-ai.json',aiHosts:['https://kubernetes.io/','https://www.cncf.io/','https://glossary.cncf.io/','https://landscape.cncf.io/','https://helm.sh/','https://prometheus.io/','https://opentelemetry.io/','https://argo-cd.readthedocs.io/','https://fluxcd.io/','https://keda.sh/','https://knative.dev/','https://cloudevents.io/','https://opengitops.dev/','https://github.com/cncf/','https://12factor.net/','https://sre.google/','https://github.com/kubernetes/','https://opencontainers.org/','https://kubectl.docs.kubernetes.io/'],
   U,C,Q,G,DN,EX
 });
 })();
