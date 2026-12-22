@@ -1,25 +1,26 @@
 # Study pocket
 
-App para el móvil para preparar certificaciones, con un selector de guía arriba: **GH-200** y **KCNA**.
+App para el móvil para preparar certificaciones, con un selector de guía arriba: **GH-200**, **KCNA** y **1Z0-808** (Java SE 8 Programmer I).
 Cada guía tiene rondas de 2 minutos, tarjetas con ejemplos, arrastrar y soltar, simulador de examen
 con cronómetro e historial de simulacros. El progreso de cada guía se guarda por separado.
 
 - `https://<tu-app>.vercel.app/#gh200` abre GH-200
 - `https://<tu-app>.vercel.app/#kcna` abre KCNA
+- `https://<tu-app>.vercel.app/#oca808` abre 1Z0-808
 
 ## Ficheros
 
 | Fichero | Qué es |
 | --- | --- |
 | `index.html`, `app.js` | La app (el motor, igual para todas las guías) |
-| `guides/gh200.js`, `guides/kcna.js` | El contenido de cada guía: tarjetas, ejemplos, drag & drop, preguntas |
+| `guides/gh200.js`, `guides/kcna.js`, `guides/oca808.js` | El contenido de cada guía: tarjetas, ejemplos, drag & drop, preguntas |
 | `api/progress.js` | Función de Vercel que guarda el progreso en Upstash Redis |
 
 ## Dónde se guarda el progreso
 
 1. **En el móvil** (IndexedDB), siempre. Funciona sin conexión.
 2. **En Upstash Redis**, cuando pones tu PIN en *Settings & sync*. Así el móvil y el PC comparten el progreso.
-   Cada guía es una clave: `progress:gh200` y `progress:kcna`.
+   Cada guía es una clave: `progress:gh200`, `progress:kcna` y `progress:oca808`.
 
 Vercel despliega solo cada vez que subes cambios a `main`.
 
