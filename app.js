@@ -116,6 +116,7 @@ function streak() {
 }
 const qi = i => ({t:'q', i}), gi = i => ({t:'g', i}), ci = i => ({t:'c', i});
 const mins = n => Math.round(n * G_.secPerQ / 60);
+const full = () => Object.assign({n: 60, games: null, note: 'random questions'}, G_.full);   // guide may set {n, games, note}
 
 /* ---------- home ---------- */
 function home() {
@@ -138,7 +139,7 @@ function home() {
   $('goSub').textContent = done >= GOAL ? 'Goal met. One more keeps it fresh' : '5 items · about 2 minutes';
   const w = weakList().length; $('weak').disabled = !w; $('weakSub').textContent = w ? `${w} question${w > 1 ? 's' : ''} to fix` : 'Nothing to fix yet';
   $('ex20s').textContent = `20 questions · ${mins(20)} min`;
-  $('ex60s').textContent = `60 random questions · ${mins(60)} min`;
+  const F = full(); $('ex60s').textContent = `${F.n} ${F.note} · ${mins(F.n)} min`;
   $('tStreak').textContent = streak(); $('tDone').textContent = S.answered;
   $('tAcc').textContent = S.answered ? Math.round(S.correct / S.answered * 100) + '%' : '–';
   $('bank').textContent = `${G_.base} questions · ${C().length} flashcards · ${GS().length} drag & drop sets`;
@@ -162,7 +163,7 @@ function start(mode) {
   if (mode === 'recall') items = pickItems(S.c, C().length, 8).map(ci);
   else if (mode === 'weak') items = shuf(weakList()).slice(0, 5).map(qi);
   else if (mode === 'sort') items = pickItems(S.g, GS().length, 3).map(gi);
-  else if (mode === 'ex20' || mode === 'ex60') { const n = mode === 'ex20' ? 20 : 60, g = Math.min(n / 10, GS().length); items = shuf(shuf([...Array(base).keys()]).slice(0, n - g).map(qi).concat(shuf(GS().map((_, i) => i)).slice(0, g).map(gi))) }
+  else if (mode === 'ex20' || mode === 'ex60') { const f = full(), n = mode === 'ex20' ? 20 : f.n, g = Math.min(mode === 'ex20' || f.games == null ? Math.floor(n / 10) : f.games, GS().length); items = shuf(shuf([...Array(base).keys()]).slice(0, n - g).map(qi).concat(shuf(GS().map((_, i) => i)).slice(0, g).map(gi))) }
   else { const q = pickItems(S.q, Q().length, 4, qk).map(qi); q.splice(1 + Math.floor(Math.random()*3), 0, gi(pickItems(S.g, GS().length, 1)[0])); items = q }
   if (!items.length) return;
   R = {mode, items, pos:0, res:[], log:[], exam: mode.startsWith('ex')};
