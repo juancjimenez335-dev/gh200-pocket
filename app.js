@@ -145,7 +145,7 @@ function home() {
   $('bank').textContent = `${G_.base} questions · ${C().length} flashcards · ${GS().length} drag & drop sets`;
   const h = (S.hist || []).slice(-6).reverse();
   $('histBox').hidden = !h.length;
-  $('hist').innerHTML = h.map(x => `<span class="mono mut">${esc(new Date(x.t).toLocaleDateString('en-GB', {day:'numeric', month:'short'}))}</span><em><i style="width:${x.p}%;background:${x.p >= 80 ? 'var(--ok)' : 'var(--acc)'}"></i></em><span class="mono">${x.p}% <span class="mut">(${x.n})</span></span>`).join('');
+  $('hist').innerHTML = h.map(x => `<span class="mono mut">${esc(new Date(x.t).toLocaleDateString('en-GB', {day:'numeric', month:'short'}))}</span><em><i style="width:${x.p}%;background:${x.p >= (G_.goal || 80) ? 'var(--ok)' : 'var(--acc)'}"></i></em><span class="mono">${x.p}% <span class="mut">(${x.n})</span></span>`).join('');
   $('doms').innerHTML = DN().map((n, d) => {
     const items = Q().map((x, i) => x.d === d ? S.q[qk(i)] : 0).concat(C().map((x, i) => x[0] === d ? S.c[i] : 0)).filter(x => x !== 0);
     const m = items.filter(x => x && x.b >= 2).length, p = items.length ? Math.round(m / items.length * 100) : 0;
@@ -294,7 +294,11 @@ function finish(timeUp) {
     const doms = DN().map((_, d) => { const l = R.log.filter(x => x.d === d); return [l.filter(x => x.ok).length, l.length] });
     (S.hist = S.hist || []).push({t: Date.now(), p, n, doms}); if (S.hist.length > 50) S.hist = S.hist.slice(-50);
     $('score').textContent = p + '%';
-    $('endMsg').textContent = (timeUp ? 'Time is up. ' : '') + (p >= 80 ? 'Exam-ready on this set' : p >= 70 ? 'Close: aim for 80% or more' : 'Keep practising');
+    const goal = G_.goal || 80, passAt = G_.passAt;   // guide may set its pass mark and practice target
+    $('endMsg').textContent = (timeUp ? 'Time is up. ' : '') + (p >= goal ? 'Exam-ready on this set'
+      : passAt && p >= passAt ? `Passing (${passAt}% needed), but aim for ${goal}% or more`
+      : p >= (passAt ? passAt - 10 : 70) ? (passAt ? `Below the ${passAt}% pass mark: aim for ${goal}% or more` : `Close: aim for ${goal}% or more`)
+      : passAt ? `Below the ${passAt}% pass mark. Keep practising` : 'Keep practising');
     $('endSub').textContent = `${ok} of ${n} correct. ${G_.pass}`;
     $('endDoms').innerHTML = '<h2>By domain</h2>' + DN().map((nm, d) => { const [c, l] = doms[d]; if (!l) return ''; const q = Math.round(c / l * 100); return `<div class="dom res"><span>${d+1}. ${esc(nm)}</span><small>${c}/${l}</small><em><i style="width:${q}%;background:${q >= 75 ? 'var(--ok)' : 'var(--acc)'}"></i></em></div>` }).join('') + '<p class="tip">Missed questions are now in "Fix mistakes".</p>';
   } else {
