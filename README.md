@@ -2,7 +2,7 @@
 
 App para el móvil para preparar certificaciones, con un selector de guía arriba: **GH-200**, **KCNA** y **1Z0-808** (Java SE 8 Programmer I).
 Cada guía tiene rondas de 2 minutos, tarjetas con ejemplos, arrastrar y soltar, simulador de examen
-con cronómetro e historial de simulacros. El progreso de cada guía se guarda por separado.
+con cronómetro e historial de simulacros. **New questions** trae solo preguntas que no has visto y **Missed summary** lista las falladas con su respuesta. El progreso de cada guía se guarda por separado.
 
 - `https://<tu-app>.vercel.app/#gh200` abre GH-200
 - `https://<tu-app>.vercel.app/#kcna` abre KCNA
@@ -55,6 +55,9 @@ Mensajes de *Settings & sync*:
 - *Export progress* descarga una copia de todas las guías; *Import* la restaura.
 
 ## Añadir otra certificación
+
+Los simulacros reparten las preguntas según `weights` (el peso oficial de cada dominio). Si el examen no publica pesos,
+quita `weights` y se reparten según cuántas preguntas tiene cada tema.
 
 Copia `guides/kcna.js` como `guides/<nueva>.js`, cambia `id`, nombre, dominios y contenido,
 y añade `<script src="guides/<nueva>.js"></script>` en `index.html` antes de `app.js`.

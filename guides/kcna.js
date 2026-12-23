@@ -293,6 +293,7 @@ EX[103]='apiVersion: serving.knative.dev/v1\nkind: Service\nmetadata:\n  name: h
   id:'kcna',name:'KCNA',title:'KCNA pocket',acc:'#326ce5',
   sub:'Kubernetes and Cloud Native Associate · CNCF',
   exam:null,
+  weights:[44,28,16,12],   // official domain weights, in percent (Linux Foundation)
   secPerQ:90,pass:'The real exam needs 75%; a safe practice target is 80%.',
   U,C,Q,G,DN,EX
 });

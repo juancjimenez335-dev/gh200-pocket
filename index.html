@@ -111,6 +111,14 @@ details.panel summary{cursor:pointer;font-weight:500;min-height:28px}
 .row label{flex:1 1 100%;font-size:14px;color:var(--mut)}
 .row input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.missed{margin-top:10px}
+details.missed summary{font-size:16px;line-height:1.4}
+.missed summary .tag{display:block;margin-bottom:2px}
+.missed h3{font-size:13px;font-weight:500;color:var(--mut);margin:14px 0 6px}
+.missed ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.missed li{font-size:15px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);overflow-wrap:anywhere}
+.missed li.ok{border-color:var(--ok);background:var(--okbg)}
+.missed li.bad{border-color:var(--bad);background:var(--badbg)}
 .sync{font-size:13px;font-family:'Geist Mono',monospace;color:var(--mut)}
 .sync.err{color:var(--bad)}
 </style>
@@ -128,8 +136,10 @@ details.panel summary{cursor:pointer;font-weight:500;min-height:28px}
     <div class="goal" id="goal"></div>
     <button class="big" id="go">Start a round<small id="goSub">5 questions · about 2 minutes</small></button>
     <div class="alt">
+      <button id="fresh">New questions<small id="freshSub"></small></button>
       <button id="recall">Quick recall<small>8 flashcards, tap to reveal</small></button>
       <button id="weak">Fix mistakes<small id="weakSub"></small></button>
+      <button id="review">Missed summary<small id="reviewSub"></small></button>
     </div>
   </div>
   <h2>Drag &amp; drop</h2>
@@ -170,6 +180,7 @@ details.panel summary{cursor:pointer;font-weight:500;min-height:28px}
     <p class="mut" id="endSub"></p>
   </div>
   <div id="endDoms"></div>
+  <div id="endMiss"></div>
 </section>
 </main>
 <div class="bar" id="bar" hidden><div><button class="ghost" id="b2" hidden></button><button id="b1"></button></div></div>

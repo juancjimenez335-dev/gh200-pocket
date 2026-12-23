@@ -109,6 +109,25 @@ function pickItems(store, total, n, kf = i => i) {
   for (const i of fresh.concat(due, later)) { if (out.length >= n) break; if (!out.includes(i)) out.push(i) }
   return shuf(out);
 }
+/* Take n questions from pool so the count per domain follows the guide's exam weights.
+   cnt = items already counted per domain. Without weights, the size of each domain is used. */
+function byWeight(pool, n, cnt) {
+  const w = G_.weights || DN().map((_, d) => Q().filter(x => x.d === d).length);
+  const left = DN().map((_, d) => shuf(pool.filter(i => Q()[i].d === d))), out = []; cnt = cnt.slice();
+  while (out.length < n) {
+    const ds = left.map((_, d) => d).filter(d => left[d].length); if (!ds.length) break;
+    const d = ds.reduce((a, b) => (cnt[b] + .5) / w[b] < (cnt[a] + .5) / w[a] ? b : a);
+    out.push(left[d].pop()); cnt[d]++;
+  }
+  return out;
+}
+const newList = () => Q().map((_, i) => i).filter(i => !S.q[qk(i)]);
+const seenByDomain = () => DN().map((_, d) => Q().filter((x, i) => x.d === d && S.q[qk(i)]).length);
+function examItems(n, games) {
+  const gs = shuf(GS().map((_, i) => i)).slice(0, games), all = [...Array(G_.base).keys()];
+  const qs = byWeight(all, n - gs.length, DN().map((_, d) => gs.filter(i => GS()[i].d === d).length));
+  return shuf(qs.map(qi).concat(gs.map(gi)));
+}
 const weakList = () => Q().map((_, i) => i).filter(i => { const s = S.q[qk(i)]; return s && s.w && s.b < 2 });
 function streak() {
   let d = new Date(), n = 0; if (!S.days[day(d)]) d.setDate(d.getDate()-1);
@@ -116,7 +135,7 @@ function streak() {
 }
 const qi = i => ({t:'q', i}), gi = i => ({t:'g', i}), ci = i => ({t:'c', i});
 const mins = n => Math.round(n * G_.secPerQ / 60);
-const full = () => Object.assign({n: 60, games: null, note: 'random questions'}, G_.full);   // guide may set {n, games, note}
+const full = () => Object.assign({n: 60, games: null, note: G_.weights ? 'questions by exam weight' : 'questions across all topics'}, G_.full);   // guide may set {n, games, note}
 
 /* ---------- home ---------- */
 function home() {
@@ -138,6 +157,8 @@ function home() {
   $('goalTxt').textContent = done >= GOAL ? `${done} rounds · goal met` : `${done} of ${GOAL} rounds`;
   $('goSub').textContent = done >= GOAL ? 'Goal met. One more keeps it fresh' : '5 items · about 2 minutes';
   const w = weakList().length; $('weak').disabled = !w; $('weakSub').textContent = w ? `${w} question${w > 1 ? 's' : ''} to fix` : 'Nothing to fix yet';
+  const ml = missedList().length; $('review').disabled = !ml; $('reviewSub').textContent = ml ? `${ml} missed, with answers` : 'Nothing missed yet';
+  const nw = newList().length; $('fresh').disabled = !nw; $('freshSub').textContent = nw ? `${nw} of ${G_.base} not seen yet` : 'You have seen them all';
   $('ex20s').textContent = `20 questions · ${mins(20)} min`;
   const F = full(); $('ex60s').textContent = `${F.n} ${F.note} · ${mins(F.n)} min`;
   $('tStreak').textContent = streak(); $('tDone').textContent = S.answered;
@@ -159,14 +180,15 @@ function show(id) { for (const s of ['home','quiz','end']) $(s).hidden = s !== i
 /* ---------- rounds ---------- */
 function stopTimer() { clearInterval(T); T = null; $('timer').hidden = true }
 function start(mode) {
-  let items; const base = G_.base;
+  let items;
   if (mode === 'recall') items = pickItems(S.c, C().length, 8).map(ci);
   else if (mode === 'weak') items = shuf(weakList()).slice(0, 5).map(qi);
+  else if (mode === 'new') items = shuf(byWeight(newList(), 5, seenByDomain())).map(qi);
   else if (mode === 'sort') items = pickItems(S.g, GS().length, 3).map(gi);
-  else if (mode === 'ex20' || mode === 'ex60') { const f = full(), n = mode === 'ex20' ? 20 : f.n, g = Math.min(mode === 'ex20' || f.games == null ? Math.floor(n / 10) : f.games, GS().length); items = shuf(shuf([...Array(base).keys()]).slice(0, n - g).map(qi).concat(shuf(GS().map((_, i) => i)).slice(0, g).map(gi))) }
+  else if (mode === 'ex20' || mode === 'ex60') { const f = full(), n = mode === 'ex20' ? 20 : f.n, g = Math.min(mode === 'ex20' || f.games == null ? Math.floor(n / 10) : f.games, GS().length); items = examItems(n, g) }
   else { const q = pickItems(S.q, Q().length, 4, qk).map(qi); q.splice(1 + Math.floor(Math.random()*3), 0, gi(pickItems(S.g, GS().length, 1)[0])); items = q }
   if (!items.length) return;
-  R = {mode, items, pos:0, res:[], log:[], exam: mode.startsWith('ex')};
+  R = {mode, items, pos:0, res:[], log:[], ans:[], exam: mode.startsWith('ex')};
   if (R.exam) { R.lim = Date.now() + items.length * G_.secPerQ * 1000; $('timer').hidden = false; tick(); T = setInterval(tick, 1000) }
   step();
 }
@@ -209,7 +231,7 @@ function choose(o) {
 function check() {
   const id = R.items[R.pos].i, x = Q()[id];
   const ok = x.a.length === R.sel.size && x.a.every(a => R.sel.has(a));
-  R.done = true; R.res.push(ok); R.log.push({d: x.d, ok}); grade(S.q, qk(id), ok); S.answered++; if (ok) S.correct++; save();
+  R.done = true; R.res.push(ok); R.log.push({d: x.d, ok}); R.ans[R.pos] = [...R.sel]; grade(S.q, qk(id), ok); if (!ok) S.q[qk(id)].x = [...R.sel]; S.answered++; if (ok) S.correct++; save();
   if (R.exam) { next(); return }
   for (const b of $('opts').children) { const o = +b.dataset.o; b.disabled = true; if (x.a.includes(o)) b.classList.add('ok'); else if (R.sel.has(o)) b.classList.add('bad') }
   $('fb').innerHTML = `<div class="fb ${ok ? 'good' : 'miss'} pop"><strong>${ok ? 'Correct' : 'Not quite'}</strong>${fmt(x.e)}<br>${x.u ? link(x.u) : src(x.s)}</div>`;
@@ -289,6 +311,8 @@ function finish(timeUp) {
   const t = day(); S.days[t] = (S.days[t] || 0) + 1;
   const ok = R.res.filter(Boolean).length, n = R.res.length, done = S.days[t];
   show('end'); $('endDoms').innerHTML = '';
+  const bad = R.items.map((it, k) => R.res[k] ? '' : missHtml(it, R.ans[k], R.exam && it.t === 'q' && !R.ans[k])).filter(Boolean);
+  $('endMiss').innerHTML = bad.length ? `<h2>Missed in this ${R.exam ? 'exam' : 'round'} (${bad.length})</h2>` + bad.join('') : '';
   if (R.exam) {
     const p = Math.round(ok / n * 100); S.last = {p, n};
     const doms = DN().map((_, d) => { const l = R.log.filter(x => x.d === d); return [l.filter(x => x.ok).length, l.length] });
@@ -309,16 +333,39 @@ function finish(timeUp) {
   save(); bar(R.exam ? 'Home' : 'Another round', true, R.exam ? null : 'Home');
 }
 
+/* ---------- missed summary ---------- */
+const missCard = (tag, q, body) => `<details class="panel missed"><summary><span class="tag">${tag}</span><span>${q}</span></summary>${body}</details>`;
+// sel = the options the user chose; blank = left unanswered when the time ran out
+function missHtml(it, sel, blank, note) {
+  if (it.t === 'g') { const g = GS()[it.i]; return missCard(`Drag &amp; drop · ${g.d+1}. ${esc(DN()[g.d])}`, esc(g.t), `<div class="ans">${esc(g.e)}<br>${src(g.s)}</div>`) }
+  if (it.t === 'c') { const [d, q, a, s] = C()[it.i]; return missCard(`Flashcard · ${d+1}. ${esc(DN()[d])}`, fmt(q), `<div class="ans">${fmt(a)}<br>${src(s)}</div>`) }
+  const x = Q()[it.i], li = (ids, c) => ids.map(o => `<li class="${c}">${fmt(x.o[o])}</li>`).join('');
+  const yours = blank ? '<p class="mut small">Not answered</p>' : sel && sel.length ? `<h3>Your answer</h3><ul>${sel.map(o => li([o], x.a.includes(o) ? 'ok' : 'bad')).join('')}</ul>` : '';
+  return missCard(`${x.d+1}. ${esc(DN()[x.d])}${note ? ' · ' + note : ''}`, fmt(x.q),
+    `${x.c ? `<pre><code>${esc(x.c)}</code></pre>` : ''}${yours}<h3>Correct</h3><ul>${li(x.a, 'ok')}</ul><div class="ans">${fmt(x.e)}<br>${x.u ? link(x.u) : src(x.s)}</div>`);
+}
+const missedList = () => Q().map((_, i) => i).filter(i => S.q[qk(i)]?.w).sort((a, b) => S.q[qk(b)].w - S.q[qk(a)].w);
+function review() {
+  const ids = missedList(), open = weakList().length; if (!ids.length) return;
+  R = {mode: 'review', exam: true, items: [], res: []};          // exam: the bottom button goes home
+  show('end');
+  $('score').textContent = ids.length; $('endMsg').textContent = ids.length === 1 ? 'question missed so far' : 'questions missed so far';
+  $('endSub').textContent = `${open} still to fix, ${ids.length - open} answered right since. Tap one to see the answer.`;
+  $('endDoms').innerHTML = '<h2>By domain</h2>' + DN().map((nm, d) => { const l = ids.filter(i => Q()[i].d === d).length; return l ? `<div class="dom res"><span>${d+1}. ${esc(nm)}</span><small>${l}</small><em><i style="width:${Math.round(l / ids.length * 100)}%"></i></em></div>` : '' }).join('');
+  $('endMiss').innerHTML = '<h2>Most missed first</h2>' + ids.map(i => { const s = S.q[qk(i)]; return missHtml({t:'q', i}, s.x, false, `missed ${s.w === 1 ? 'once' : s.w + ' times'}${s.b < 2 ? '' : ' · fixed'}`) }).join('');
+  bar('Home', true);
+}
+
 /* ---------- events ---------- */
 $('b1').onclick = () => {
-  if (!$('end').hidden) { if (R.exam) { home(); return } start(R.mode === 'weak' && !weakList().length ? 'quiz' : R.mode); return }
+  if (!$('end').hidden) { if (R.exam) { home(); return } start((R.mode === 'weak' && !weakList().length) || (R.mode === 'new' && !newList().length) ? 'quiz' : R.mode); return }
   const it = R.items[R.pos];
   if (it.t === 'c') { R.open ? recallGrade(true) : reveal(); return }
   if (it.t === 'g') { if (R.done) next(); return }
   R.done ? next() : check();
 };
 $('b2').onclick = () => { if (!$('end').hidden) { home(); return } if (R.items[R.pos].t === 'c' && R.open) recallGrade(false) };
-$('go').onclick = () => start('quiz'); $('recall').onclick = () => start('recall'); $('weak').onclick = () => start('weak');
+$('go').onclick = () => start('quiz'); $('fresh').onclick = () => start('new'); $('review').onclick = review; $('recall').onclick = () => start('recall'); $('weak').onclick = () => start('weak');
 $('play').onclick = () => start('sort'); $('ex20').onclick = () => start('ex20'); $('ex60').onclick = () => start('ex60');
 $('quit').onclick = () => { if (!R?.exam || confirm('Leave the exam? Your answers so far are kept for practice.')) home() };
 $('seg').onclick = e => { const b = e.target.closest('button'); if (b) useGuide(b.dataset.g) };
