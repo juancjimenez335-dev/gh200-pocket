@@ -64,6 +64,6 @@ y añade `<script src="guides/<nueva>.js"></script>` en `index.html` antes de `a
 
 ## Audio para el coche
 
-`podcast/` tiene seis episodios de GH-200 con preguntas, pausa y respuesta. Se siguen en Apple Podcasts con `/podcast/feed.xml`.
-El guion está en `podcast/src/gh200.txt`; `podcast/src/build.ps1` genera los MP3 en Windows con sus voces y `ffmpeg`.
-Si cambias los MP3, actualiza también `length` y la duración en `feed.xml`.
+`podcast/` tiene seis episodios de GH-200 con preguntas, pausa y respuesta, en español con los términos en inglés (`/podcast/feed.xml`) y en inglés (`/podcast/feed-en.xml`).
+Los guiones son `podcast/src/gh200-es.txt` y `gh200-en.txt`; `pron-es.txt` indica cómo lee la voz española cada término inglés. `build.ps1` genera los MP3 en Windows con Piper y `ffmpeg`, y después `feeds.sh` escribe los feeds y la página.
+Las voces inglesas solo permiten uso no comercial (CC BY-NC-SA 4.0).

@@ -1,0 +1,125 @@
+# 1|key-review|Repaso clave: lo que más se falla
+¿Qué pasa con un output de un job que contiene un secreto?|Se oculta en el runner y no se envía al siguiente job. Y si un output queda vacío, no se define.
+¿Cuáles son los límites de tamaño de los outputs?|Un mega por job, y cincuenta megas en toda la ejecución del workflow.
+Tu repositorio tiene releases inmutables. ¿Cómo mantienes un tag v1 que se pueda mover?|Crea v1 como un tag de Git normal, sin asociarlo a una release. Así puedes moverlo con force push. Las versiones fijas sí se publican como release.
+Quieres repetir solo los jobs fallidos, con debug, desde la terminal. ¿Qué comando usas?|gh run rerun, con el número de la ejecución, y las opciones failed y debug. Para seguir el progreso, gh run watch.
+Necesitas runners en Kubernetes que escalen, y limpios para cada job. ¿Qué usas?|Actions Runner Controller, con runners efímeros. Se instala con Helm charts.
+Un job pide unas labels que no tiene ningún runner conectado. ¿Qué pasa?|Se queda en cola, y falla si ningún runner lo recoge en veinticuatro horas.
+Di tres buenas prácticas con los secretos.|Una: guarda cada valor en su propio secreto, nunca todos juntos en un JSON. Dos: si un secreto aparece en un log, borra el log y cambia el secreto. Tres: revisa los logs después de probar con datos válidos y no válidos. Y nunca dejes datos sensibles en texto plano en el workflow.
+Un step escribe una variable en GITHUB_ENV. ¿Quién puede leerla?|Solo los steps siguientes del mismo job. Ni el step que la escribe, ni los demás jobs.
+¿Qué variables no puedes cambiar con GITHUB_ENV?|Las variables por defecto que empiezan por GitHub o por runner. Y tampoco puedes definir Node options.
+Registras un runner en un runner group que no existe. ¿Qué pasa?|El registro falla. La opción no crea el grupo por ti.
+¿Qué repositorios pueden usar por defecto un runner group nuevo?|Solo los repositorios privados.
+Composite action o reusable workflow. ¿Cuál es la diferencia?|La composite action agrupa steps, y se llama desde un step. El reusable workflow contiene jobs enteros, y se llama desde un job.
+¿Dónde declara un reusable workflow los outputs que devuelve?|En on, workflow_call, outputs. Cada output tiene un value que apunta al output de un job.
+¿Qué puedes añadir a un job que llama a un reusable workflow?|Por ejemplo strategy, needs, concurrency, if, permissions, with y secrets. No puedes añadir runs-on, ni steps, ni env.
+¿Qué hacen los modos de caché read y write-only?|Read restaura la caché, pero no la guarda. Write-only la guarda, pero no la restaura. Si el modo impide guardar, el job no falla.
+¿Cuáles son los límites de la caché por defecto?|Diez gigas por repositorio. Y se borra lo que nadie ha usado en más de siete días.
+¿Qué rama muestra por defecto un badge?|La rama por defecto. Puedes filtrar con el parámetro event. Y el badge de un repositorio privado no se ve en webs externas.
+El debug de los steps está definido como secreto y también como variable. ¿Cuál gana?|Gana el secreto.
+Bob repite un workflow que lanzó Alice. ¿Qué permisos usa, y qué commit?|Usa los permisos de Alice, y el mismo commit de la ejecución original. Si el workflow está desactivado, primero hay que activarlo.
+En el evento pull_request, ¿qué pasa con los conflictos y con el commit?|No se ejecuta mientras haya un conflicto de merge. Y GITHUB_SHA es el commit del merge, no el último commit de la rama.
+Compartes las actions de un repositorio privado con tu organización. Di dos consecuencias.|Los colaboradores externos de los repositorios que las usan pueden ver los logs. Y los runners las descargan con un token de solo lectura, que caduca en una hora.
+¿Qué almacenamiento comparten los artifacts y GitHub Packages?|Comparten el mismo cupo. Los logs y los resúmenes no cuentan, y la caché va aparte.
+¿Qué labels recibe automáticamente un self-hosted runner?|self-hosted, su sistema operativo y su arquitectura.
+¿Qué hace Dependabot con las actions de tus workflows?|Ignora las referencias locales. Y si un commit fijado no tiene tag, lo actualiza al último commit.
+¿Qué nivel de seguridad dan las attestations por sí solas?|SLSA versión uno, build level dos. Demuestran de dónde viene un artifact. No demuestran que no tenga vulnerabilidades.
+¿Qué puede hacer pull_request_target con la caché de la rama por defecto?|Solo leerla. Puede restaurarla, pero no guardar una nueva. Un push a la rama por defecto sí puede.
+Tu repositorio usa una merge queue. ¿Qué trigger tiene que incluir el workflow?|merge_group.
+¿Cómo ejecutas todos los steps de un job dentro de una imagen?|Con la clave container en el job. Si usas uses con docker, solo ese step va en un contenedor.
+# 2|workflows|Dominio 1: crear y mantener workflows
+¿Dónde se guardan los workflows?|En la carpeta punto GitHub, barra workflows, como ficheros YAML.
+¿Qué necesita un job como mínimo?|runs-on y steps. Si llama a un reusable workflow, lleva uses en su lugar.
+¿Cómo lanzas un workflow a mano, con parámetros?|Con workflow_dispatch y sus inputs. Los tipos son boolean, choice, number, environment y string.
+¿Qué zona horaria usa schedule, y en qué rama se ejecuta?|UTC por defecto, aunque puedes poner otra. Se ejecuta en el último commit de la rama por defecto, como mucho cada cinco minutos.
+¿Puedes usar branches y branches-ignore en el mismo evento?|No. Para excluir algo, usa branches con un patrón negativo, que empieza por una exclamación.
+¿Cómo haces que un job espere a otro?|Con needs. Sin needs, los jobs van en paralelo.
+Si falla un job del que dependes, ¿se ejecuta el tuyo?|No, se salta. Salvo que su if use una función de estado, como always.
+¿Qué hace fail-fast en una matrix?|Está en true por defecto. Si falla una combinación, se cancelan las que están en curso y en cola.
+¿Para qué sirven include y exclude en una matrix?|Include añade combinaciones o propiedades. Exclude las quita. El máximo son doscientos cincuenta y seis jobs por ejecución.
+¿Cómo evitas dos despliegues a la vez, y cancelas el más antiguo?|Con concurrency. Defines un group, y pones cancel-in-progress en true.
+¿Cuál es el timeout por defecto de un job en un runner de GitHub?|Trescientos sesenta minutos. Son seis horas. Se cambia con timeout-minutes.
+¿Cómo pasas un valor de un step a otro?|Escribes nombre igual a valor en GITHUB_OUTPUT. Luego lo lees en steps, el id del step, outputs. El step necesita un id.
+¿Cómo pasas un valor de un job a otro?|Lo declaras en los outputs del job, apuntando al output de un step. El otro job lo lee con needs.
+¿Cómo defines una variable de entorno para los siguientes steps?|Escribes nombre igual a valor en GITHUB_ENV. Los steps siguientes la ven. El que la escribe, no.
+¿Cómo escribes Markdown en el resumen de la ejecución?|Lo escribes en GITHUB_STEP_SUMMARY.
+La misma variable está en el workflow, en el job y en el step. ¿Cuál gana?|La del step. Gana el nivel más específico: step, luego job, luego workflow.
+¿Qué condición tiene un step si no pones if?|Success. Solo se ejecuta si los steps anteriores han ido bien.
+¿Para qué sirve services en un job?|Arranca contenedores de apoyo, como una base de datos Postgres o Redis, mientras dura el job.
+¿Qué trigger hace que un workflow sea reutilizable?|workflow_call. Puede tener sus propios inputs, secrets y outputs.
+¿Cómo lanzas un workflow cuando termina otro?|Con workflow_run, y el tipo completed. Luego miras la conclusion, para saber si fue bien.
+¿Cómo lanzas un workflow desde un sistema externo?|Con repository_dispatch, o llamando a la API de workflow_dispatch.
+¿Qué función crea la clave de la caché a partir del lockfile?|hashFiles.
+¿Qué son los anchors y los aliases en un workflow?|Una función de YAML. Defines un bloque una vez, con el símbolo and, y lo reutilizas con un asterisco.
+¿Qué sustituye al antiguo comando set-output?|Escribir en GITHUB_OUTPUT.
+# 3|troubleshooting|Dominio 2: usar workflows y resolver problemas
+Artifacts o caché. ¿Cuál lleva el resultado del build al job de deploy?|Los artifacts. Comparten datos entre jobs, y los conservan después. La caché sirve para reutilizar dependencias entre ejecuciones.
+¿Cuánto se guardan los artifacts y los logs por defecto?|Noventa días. Se cambia en los settings, o con retention-days al subir un artifact.
+¿Qué necesita la clave de la caché, y cómo consigues más aciertos?|Una key que cambie cuando cambian las dependencias, como un hash del lockfile. Y restore-keys como alternativa.
+¿Para qué sirven las restore-keys?|Son claves parciales. Se usan cuando no hay una coincidencia exacta con la key.
+¿Cómo activas el debug en los logs?|Pon ACTIONS_STEP_DEBUG en true para los steps, y ACTIONS_RUNNER_DEBUG en true para el runner. O repite la ejecución con el debug activado.
+¿Cómo creas un grupo plegable en el log?|Con el comando group y un título. Se cierra con endgroup.
+¿Cómo ocultas en los logs un valor que no es un secreto?|Con el comando add-mask.
+¿Cómo creas una anotación de error en un fichero y una línea?|Con el comando error, indicando file y line. También existen warning y notice.
+¿Qué opciones hay para repetir una ejecución?|Todos los jobs, solo los fallidos, o uno solo. También se repiten los jobs que dependen de ellos.
+¿Qué diferencia hay entre desactivar y borrar un workflow?|Al desactivarlo conservas el fichero y el historial, y puedes volver a activarlo. Al borrarlo, quitas el fichero del repositorio.
+¿Por qué deja de ejecutarse solo un workflow con schedule?|En los repositorios públicos se desactiva tras sesenta días sin actividad.
+¿Cuál es la dirección del badge de un workflow?|La del fichero del workflow en actions, workflows, y al final barra badge punto SVG. Puedes añadir el parámetro branch.
+¿Dónde están las plantillas de workflows de una organización?|En el repositorio punto GitHub de la organización, en la carpeta workflow-templates. Cada una necesita un fichero de propiedades, con name y description.
+¿Cómo llamas a un reusable workflow y le pasas todos tus secretos?|Lo llamas con uses en el job, y añades secrets, inherit. Funciona dentro de la misma organización o enterprise.
+¿Qué reglas de protección puede tener un environment?|Required reviewers, hasta seis usuarios o equipos. Un wait timer. Y las ramas o tags que pueden desplegar.
+¿Cómo ves el log de una ejecución fallida desde la terminal?|gh run view, el número de la ejecución, y la opción log-failed.
+Una pull request de un fork no ve tus secretos. ¿Es un fallo?|No, es lo normal. Los forks no reciben secretos, salvo el GITHUB_TOKEN, que es de solo lectura.
+Una matrix tiene tres sistemas operativos y dos versiones. ¿Cuántos jobs crea?|Seis. Uno por combinación, salvo que uses include o exclude.
+# 4|actions|Dominio 3: crear y mantener actions
+¿Cuáles son los tres tipos de actions?|JavaScript, Docker container y composite.
+¿Qué tipo de action solo funciona en runners Linux?|La de Docker container.
+¿Qué tipo de action es más rápido, y funciona en todas las plataformas?|JavaScript. Se ejecuta directamente en el runner. Las de Docker son más lentas, porque hay que construir o descargar la imagen.
+¿Qué campos son obligatorios en action.yml?|name, description y runs.
+¿Cómo se declara runs en una action de JavaScript?|Con using y la versión de Node, y main con la ruta del código. Pre y post son opcionales.
+¿Qué necesita cada run dentro de una composite action?|Un shell, por ejemplo bash.
+¿Cómo llegan los inputs al código de la action?|Como variables de entorno que empiezan por input, en mayúsculas. Con el toolkit, se usa core.getInput.
+¿Cómo haces que falle una action de JavaScript?|Con core.setFailed. O saliendo con un código distinto de cero.
+¿Qué hace falta para publicar en GitHub Marketplace?|Un repositorio público, con un solo action.yml en la raíz. Un nombre único. Y publicarla al crear una release. Además, aceptar el acuerdo de desarrollador y usar doble factor.
+¿Para qué sirve branding en action.yml?|Para elegir el icono y el color que se ven en el Marketplace.
+¿Cuál es la forma más segura de referenciar una action?|Con el SHA completo del commit. No puede cambiar. Los tags sí se pueden mover.
+¿Qué versionado se recomienda para una action?|Tags con versión completa, como uno punto dos punto tres. Y un tag principal, v1, que se mueve a la última release.
+Composite action o reusable workflow. ¿Cuál se llama desde un step?|La composite action. El reusable workflow se llama directamente desde un job.
+¿Cómo se configura una action de Docker?|En runs, using docker, y una image. La image es un Dockerfile, o una imagen que ya existe. Entrypoint y args son opcionales.
+¿Cómo usas una action guardada en el mismo repositorio?|Con uses, y una ruta que empieza por punto barra. Antes hay que hacer checkout.
+¿Cómo compartes una action privada con otros repositorios de la organización?|En los settings del repositorio de la action, en Actions, Access. Permites el acceso desde los repositorios de la organización.
+¿Qué haces con las dependencias de una action de JavaScript?|Las empaquetas con tu código en la carpeta dist. El runner no ejecuta npm install. Y la documentación desaconseja subir node_modules.
+¿Cómo encuentra una composite action un script de su propio repositorio?|Con github.action_path. El workspace tiene los ficheros de quien la llama, no los de la action.
+# 5|enterprise|Dominio 4: gestionar GitHub Actions en la enterprise
+¿En qué niveles puedes registrar un self-hosted runner?|En el repositorio, en la organización o en la enterprise.
+¿Para qué sirven los runner groups?|Para controlar qué repositorios y workflows pueden usar unos runners. Existen en la organización y en la enterprise.
+¿Por qué evitar los self-hosted runners en repositorios públicos?|Porque una pull request de un fork podría ejecutar código malicioso en tu máquina.
+¿Qué acceso de red necesita un self-hosted runner?|Salida por HTTPS, puerto cuatro cuatro tres. El runner pregunta a GitHub si hay jobs, así que no abres puertos de entrada.
+¿Cómo eliges un runner por sus labels?|Pones las labels en runs-on. El job va a un runner que las tenga todas.
+¿Qué es un runner efímero?|Uno que GitHub elimina automáticamente después de procesar un solo job.
+¿Cuándo se elimina automáticamente un self-hosted runner?|Tras más de catorce días sin conectarse a GitHub. Si es efímero, tras más de un día.
+¿Cómo consigues IPs fijas con los runners de GitHub?|Con larger runners. Las IPs fijas son solo para Linux y Windows.
+¿Dónde ves el software instalado en los runners de GitHub?|En el repositorio runner-images, de la organización actions.
+El mismo secreto está en la organización, en el repositorio y en el environment. ¿Cuál gana?|El del environment. El orden es environment, repositorio, organización.
+¿Cuáles son los límites de los secretos?|Cuarenta y ocho kas por secreto. Mil por organización, cien por repositorio, y cien por environment.
+¿Qué opciones tiene la política de actions permitidas?|Todas las actions. Solo las del propietario. O las del propietario, más las que selecciones.
+¿Qué repositorios pueden usar un secreto de la organización?|Todos, solo los privados, o una lista que elijas.
+¿Qué runner estándar de GitHub cuesta más por minuto?|macOS. Después, Windows. Y el más barato es Linux. En repositorios públicos, los estándar son gratis.
+¿Hasta cuánto puedes cambiar la retención de artifacts y logs?|Por defecto son noventa días. En repositorios públicos, de uno a noventa. En los privados, hasta cuatrocientos.
+¿Qué puede definir la organización sobre el GITHUB_TOKEN?|Los permisos por defecto: lectura y escritura, o solo lectura. Y si Actions puede crear y aprobar pull requests.
+¿Dónde define la organización la retención de artifacts y logs?|En Settings, Actions, General. El nivel superior pone el máximo para el inferior.
+# 6|security|Dominio 5: seguridad y optimización
+¿Cómo evitas la script injection desde el título de una issue?|Nunca pongas la expresión dentro de run. Pásala por una variable de entorno, y usa esa variable entre comillas.
+¿Qué riesgo tiene pull_request_target?|Puede tener permisos de escritura y secretos. Si descargas y ejecutas el código de la pull request, un fork puede robarlos.
+¿Qué permiso necesita un job para usar OIDC?|id-token, write.
+¿Qué ventaja tiene OIDC frente a guardar credenciales del cloud?|No hay secretos de larga duración. El cloud te da un token temporal, porque confía en el token de GitHub.
+¿Cómo limitas qué workflows pueden usar un rol con OIDC?|Con condiciones sobre el claim sub. Por ejemplo, un repositorio y un environment concretos.
+Declaras solo contents, read. ¿Qué pasa con los demás permisos?|Quedan en none. Solo tienes lo que declaras.
+¿Cómo generas attestations de tu build?|Con actions/attest, y tres permisos: id-token write, attestations write, y contents read. Se verifican con gh attestation verify.
+¿Cómo mantienes al día las actions fijadas a un SHA?|Con las version updates de Dependabot, para el ecosistema github-actions.
+¿Por qué no guardar un JSON entero como un solo secreto?|Porque puede que el log no lo oculte bien. Usa un secreto por valor.
+¿A qué repositorios puede acceder el GITHUB_TOKEN?|Solo al repositorio que contiene el workflow.
+¿Cómo puede un workflow escribir en otro repositorio?|Con el token de una GitHub App, o con un personal access token.
+¿Cómo proteges los cambios en los workflows?|Con CODEOWNERS en la carpeta de workflows. Así, un responsable tiene que aprobar los cambios.
+¿Qué tres ajustes evitan ejecuciones y minutos innecesarios?|Los filtros paths. Concurrency, con cancel-in-progress. Y timeout-minutes.
+¿Cómo proteges los despliegues a producción?|Con un environment que tenga required reviewers, y que solo permita ciertas ramas o tags.

@@ -45,10 +45,10 @@ How do you set an environment variable for the following steps?|Write name equal
 How do you write Markdown to the run summary?|Write it to the GitHub step summary file.
 The same variable is set at workflow, job, and step level. Which one wins?|The step. The most specific level wins. Step, then job, then workflow.
 What condition does a step have when there is no if?|Success. It runs only if the previous steps succeeded.
-What is the services key used for in a job?|It starts service containers, such as a Postgres or Redis database, that are available while the job runs.
+What is the services key used for in a job?|It starts service containers, such as a post gress or reddis database, that are available while the job runs.
 Which trigger makes a workflow reusable?|Workflow call. It can have its own inputs, secrets, and outputs.
 How do you trigger a workflow when another one finishes?|With the workflow run trigger, and the type completed. Then check the conclusion, to know if it succeeded.
-How do you trigger a workflow from an external system?|With repository dispatch, or by calling the workflow dispatch REST A P I.
+How do you trigger a workflow from an external system?|With repository dispatch, or by calling the workflow dispatch REST API.
 Which function builds a cache key from the lock file?|Hash files.
 What are anchors and aliases in a workflow?|A yammel feature. You define a block once, with an ampersand, and reuse it with an asterisk.
 What replaces the old set output command?|Writing to the GitHub output file.
