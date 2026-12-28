@@ -61,3 +61,9 @@ quita `weights` y se reparten según cuántas preguntas tiene cada tema.
 
 Copia `guides/kcna.js` como `guides/<nueva>.js`, cambia `id`, nombre, dominios y contenido,
 y añade `<script src="guides/<nueva>.js"></script>` en `index.html` antes de `app.js`.
+
+## Audio para el coche
+
+`podcast/` tiene seis episodios de GH-200 con preguntas, pausa y respuesta. Se siguen en Apple Podcasts con `/podcast/feed.xml`.
+El guion está en `podcast/src/gh200.txt`; `podcast/src/build.ps1` genera los MP3 en Windows con sus voces y `ffmpeg`.
+Si cambias los MP3, actualiza también `length` y la duración en `feed.xml`.

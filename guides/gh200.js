@@ -61,7 +61,7 @@ const C=[
 [2,'How do you configure a Docker action?','`runs.using: docker`, `image: Dockerfile` or `docker://image:tag`, plus optional `entrypoint` and `args`.','meta'],
 [2,'How do you use an action stored in the same repository?','`uses: ./.github/actions/my-action`, after `actions/checkout`.','syn'],
 [2,'How do you share a private action with other repositories in the organization?','In the action repository settings, Actions > Access: allow access from repositories in the organization or enterprise.','manage'],
-[2,'What must you do with `node_modules` in a JavaScript action?','Commit it, or bundle everything into `dist/` (for example with `ncc`), because the runner does not run `npm install`.','custom'],
+[2,'What must you do with `node_modules` in a JavaScript action?','Bundle everything into `dist/` (for example with `ncc`), because the runner does not run `npm install`. The docs advise against committing `node_modules`.','custom'],
 [3,'At which levels can a self-hosted runner be registered?','Repository, organization or enterprise.','shr'],
 [3,'What are runner groups for?','Controlling which repositories and workflows can use a set of runners. They exist at organization and enterprise level.','access'],
 [3,'Why avoid self-hosted runners on public repositories?','The docs say they should almost never be used there: a pull request from a fork could run malicious code on your machine.','secure'],
@@ -402,6 +402,7 @@ EX[89]='jobs:\n  deploy:\n    if: github.ref == \'refs/heads/main\'\n    environ
   id:'gh200',name:'GH-200',title:'GH-200 pocket',acc:'#ff4f00',
   sub:'GitHub Actions · Microsoft',
   exam:'2026-12-30T11:15:00+01:00',
+  audio:'podcast/',
   weights:[22.5,17.5,17.5,22.5,12.5],   // midpoints of the official ranges: 20-25, 15-20, 15-20, 20-25, 10-15 %
   secPerQ:100,pass:'The real exam asks 700/1000; a safe practice target is 80%.',
   U:Object.fromEntries(Object.entries(U).map(([k,v])=>[k,DOC+v])),

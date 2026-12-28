@@ -157,6 +157,7 @@ function home() {
   $('goalTxt').textContent = done >= GOAL ? `${done} rounds · goal met` : `${done} of ${GOAL} rounds`;
   $('goSub').textContent = done >= GOAL ? 'Goal met. One more keeps it fresh' : '5 items · about 2 minutes';
   const w = weakList().length; $('weak').disabled = !w; $('weakSub').textContent = w ? `${w} question${w > 1 ? 's' : ''} to fix` : 'Nothing to fix yet';
+  $('audio').hidden = !G_.audio; if (G_.audio) $('audio').href = G_.audio;
   const ml = missedList().length; $('review').disabled = !ml; $('reviewSub').textContent = ml ? `${ml} missed, with answers` : 'Nothing missed yet';
   const nw = newList().length; $('fresh').disabled = !nw; $('freshSub').textContent = nw ? `${nw} of ${G_.base} not seen yet` : 'You have seen them all';
   $('ex20s').textContent = `20 questions · ${mins(20)} min`;

@@ -1,0 +1,125 @@
+# 1|key-review|Key review: the facts that are easy to miss
+What happens to a job output that contains a secret?|It is redacted on the runner, and it is not sent to the next job. Also, an output that evaluates to an empty string is not set.
+What are the size limits for job outputs?|One megabyte per job, and fifty megabytes for the whole workflow run.
+Your repository has immutable releases enabled. How do you keep a moving version one tag?|Create version one as a plain Git tag, not tied to a release. Then you can force push it to new commits. Publish fixed versions, like one point zero point one, as releases.
+You want to re-run only the failed jobs of a run, with debug logging, from the terminal. Which command?|G H run rerun, then the run I D, with the flags failed and debug. To follow its progress, use G H run watch.
+You need runners on Kubernetes that scale with demand, and are clean for every job. What do you use?|Actions Runner Controller, with ephemeral runners. It is installed with Helm charts.
+A job asks for labels that no online self-hosted runner has. What happens?|It stays in the queue, and it fails if no runner picks it up within twenty four hours.
+Name three practices GitHub recommends for handling secrets.|One. Store each sensitive value as its own secret, never as one JSON blob. Two. If a secret appears in a log, delete the log and rotate the secret. Three. Review the logs after testing valid and invalid inputs. And never keep sensitive values as plain text in the workflow.
+A step writes a variable to GitHub env. Who can read it?|Only the later steps of the same job. Not the step that writes it, and not other jobs.
+Which variables can you not set through GitHub env?|You cannot overwrite the default variables that start with GitHub or runner. And you cannot set node options.
+You register a runner in a runner group that does not exist. What happens?|Registration fails. The option does not create the group for you.
+Which repositories can use a new organization runner group by default?|Only private repositories.
+Composite action, or reusable workflow. What is the difference?|A composite action bundles steps, and you call it from a step. A reusable workflow contains whole jobs, and you call it from a job.
+Where does a reusable workflow declare the outputs it returns to the caller?|Under on, workflow call, outputs. Each output has a value that points to a job output.
+Which keys can you add to a job that calls a reusable workflow?|Keys such as strategy, needs, concurrency, if, permissions, with, and secrets. You cannot add runs on, steps, or env.
+What do the read and write-only cache modes do?|Read restores caches, but does not save them. Write-only saves caches, but does not restore them. If the mode blocks a save, the job does not fail.
+What are the default cache limits?|Ten gigabytes per repository. And entries that nobody has used for more than seven days are removed.
+Which branch does a status badge show by default?|The default branch. You can add an event parameter to filter it. And a badge from a private repository cannot be seen on external sites.
+The step debug setting exists as a secret, and also as a variable. Which one wins?|The secret wins.
+Bob re-runs a workflow that Alice started. Whose privileges does it use? And which commit?|It uses Alice's privileges, and the same commit as the original run. If the workflow is disabled, you must enable it first.
+What do you need to know about the pull request event, merge conflicts, and the commit?|It does not run while the pull request has a merge conflict. And the GitHub S H A is the merge commit, not the last commit of the branch.
+You share actions from a private repository with the rest of the organization. What are two consequences?|Outside collaborators on the calling repositories can see the logs of runs that use those actions. And runners download them with a read only token, that expires after one hour.
+Which storage is shared between artifacts and GitHub Packages?|They share one pooled allowance. Logs and job summaries do not count, and the cache is separate.
+Which labels does a new self-hosted runner get automatically?|Self-hosted, its operating system, and its architecture.
+What does Dependabot do with actions in your workflows?|It ignores local references. And if a pinned commit has no tag, it updates it to the latest commit.
+What level of build security do attestations give on their own?|SLSA, version one, build level two. They prove where an artifact came from. They do not prove that it has no vulnerabilities.
+Which cache access does a pull request target run have on the default branch?|Read only. It can restore those caches, but it cannot save new ones. A push to the default branch can.
+Your repository uses a merge queue. Which trigger must the C I workflow include?|The merge group trigger.
+How do you run all the steps of a job inside a container image?|Set the container key on the job. The Docker prefix in uses runs only one step in a container.
+# 2|workflows|Domain 1: Author and manage workflows
+Where must workflow files live?|In the dot GitHub, slash workflows folder, as yammel files.
+What does a job need at a minimum?|Runs on, and steps. A job that calls a reusable workflow has uses instead.
+How do you run a workflow manually, with parameters?|With the workflow dispatch trigger, and inputs. The input types are boolean, choice, number, environment, and string.
+Which time zone does the schedule trigger use, and on which branch does it run?|U T C by default, although you can set another time zone. It runs on the latest commit of the default branch, at most once every five minutes.
+Can you use branches and branches ignore on the same event?|No. To exclude something, use branches, with a negative pattern that starts with an exclamation mark.
+How do you make one job wait for another?|With needs. Without needs, jobs run in parallel.
+If a job you depend on fails, does your job run?|No, it is skipped. Unless its if condition uses a status function, such as always.
+What does fail fast do in a matrix?|It is true by default. If one combination fails, the ones in progress and in the queue are cancelled.
+What are include and exclude for, in a matrix?|Include adds combinations, or extra properties. Exclude removes combinations. A matrix can create up to two hundred and fifty six jobs per run.
+How do you prevent two deployments at once, and cancel the older one?|With concurrency. Set a group, and set cancel in progress to true.
+What is the default job timeout on a GitHub-hosted runner?|Three hundred and sixty minutes. That is six hours. You change it with timeout minutes.
+How do you pass a value from one step to another?|Write name equals value to the GitHub output file. Then read it from steps, the step I D, outputs. The step needs an I D.
+How do you pass a value from one job to another?|Declare it in the outputs of the job, mapped to a step output. The other job reads it through needs.
+How do you set an environment variable for the following steps?|Write name equals value to the GitHub env file. All later steps see it. The step that writes it does not.
+How do you write Markdown to the run summary?|Write it to the GitHub step summary file.
+The same variable is set at workflow, job, and step level. Which one wins?|The step. The most specific level wins. Step, then job, then workflow.
+What condition does a step have when there is no if?|Success. It runs only if the previous steps succeeded.
+What is the services key used for in a job?|It starts service containers, such as a Postgres or Redis database, that are available while the job runs.
+Which trigger makes a workflow reusable?|Workflow call. It can have its own inputs, secrets, and outputs.
+How do you trigger a workflow when another one finishes?|With the workflow run trigger, and the type completed. Then check the conclusion, to know if it succeeded.
+How do you trigger a workflow from an external system?|With repository dispatch, or by calling the workflow dispatch REST A P I.
+Which function builds a cache key from the lock file?|Hash files.
+What are anchors and aliases in a workflow?|A yammel feature. You define a block once, with an ampersand, and reuse it with an asterisk.
+What replaces the old set output command?|Writing to the GitHub output file.
+# 3|troubleshooting|Domain 2: Consume and troubleshoot workflows
+Artifacts or cache. Which one passes the build output to the deploy job?|Artifacts. They share data between jobs, and keep it after the run. Cache is for reusing dependencies across runs.
+How long are artifacts and logs kept by default?|Ninety days. You can change it in the settings, or with retention days when you upload one artifact.
+What does the cache key need, and how do you get the most hits?|A key that changes when the dependencies change, such as a hash of the lock file. Plus restore keys, as fallbacks.
+What are restore keys for?|They are partial keys, used as a fallback when there is no exact match for the key.
+How do you enable debug logging?|Set actions step debug to true, for the steps. And actions runner debug to true, for the runner. Or re-run the workflow with debug logging enabled.
+How do you create a collapsible group in the log?|With the group workflow command, followed by a title. And the end group command to close it.
+How do you hide a value in the logs that is not a secret?|With the add mask workflow command.
+How do you create an error annotation on a file and line?|With the error workflow command, giving the file and the line. Warning and notice also exist.
+What re-run options exist?|All jobs, only the failed jobs, or a single job. The jobs that depend on them also run again.
+What is the difference between disabling and deleting a workflow?|Disabling keeps the file and the history, and you can enable it again. Deleting removes the file from the repository.
+Why does a scheduled workflow stop running on its own?|In public repositories, it is disabled after sixty days with no repository activity.
+What is the address of a workflow status badge?|The address of the workflow file under actions, workflows, followed by slash badge dot S V G. You can add a branch parameter.
+Where do an organization's workflow templates live?|In the organization's dot GitHub repository, in the workflow templates folder. Each one needs a matching properties file, with a name and a description.
+How do you call a reusable workflow, and pass all your secrets?|Call it with uses, at job level, and add secrets, inherit. It works within the same organization or enterprise.
+What protection rules can an environment have?|Required reviewers, up to six users or teams. A wait timer. And the branches or tags that are allowed to deploy.
+How do you view the log of a failed run from the terminal?|G H run view, the run I D, with the log failed flag.
+A pull request from a fork cannot see your secrets. Is that a bug?|No, it is expected. Forks get no secrets, except the GitHub token, which is read only.
+A matrix has three operating systems and two versions. How many jobs does it create?|Six jobs. One per combination, unless include or exclude change it.
+# 4|actions|Domain 3: Author and maintain actions
+What are the three types of actions?|JavaScript, Docker container, and composite.
+Which action type runs only on Linux runners?|The Docker container action.
+Which action type is fastest, and works on every platform?|JavaScript. It runs directly on the runner. Docker actions are slower, because the image must be built or pulled.
+Which fields are required in the action metadata file?|Name, description, and runs.
+How do you declare runs for a JavaScript action?|Using, with the Node version. And main, with the path to the code. Pre and post are optional.
+What does every run step inside a composite action require?|A shell, for example bash.
+How do inputs reach the action code?|As environment variables that start with input, in upper case. With the toolkit, you call core, get input.
+How do you fail a JavaScript action?|Call core, set failed. Or exit with a code that is not zero.
+What is required to publish an action to GitHub Marketplace?|A public repository, with a single metadata file at the root. A unique name. And you publish it when you draft a release. You also accept the developer agreement, and use two factor authentication.
+What is branding for, in the metadata file?|It sets the icon and the colour shown on Marketplace.
+What is the safest way to reference an action?|With the full length commit S H A. It cannot change. Tags can be moved.
+Which versioning strategy is recommended for an action?|Semantic version tags, such as one point two point three. Plus a major tag, moved to the current release.
+Composite action, or reusable workflow. Which one is called from a step?|The composite action. A reusable workflow is called directly from a job.
+How do you configure a Docker action?|Runs using Docker, with an image. The image is a Docker file, or an image that already exists. Entry point and args are optional.
+How do you use an action stored in the same repository?|With uses, and a path that starts with dot slash. You need to check out the repository first.
+How do you share a private action with other repositories in the organization?|In the settings of the action repository, under actions, access. Allow access from repositories in the organization.
+What must you do with the dependencies of a JavaScript action?|Bundle them with your code, into the dist folder. The runner does not run N P M install. The docs advise against committing the node modules folder.
+How does a composite action find a script in its own repository?|With the GitHub action path context. The workspace contains the caller's files, not the files of the action.
+# 5|enterprise|Domain 4: Manage GitHub Actions for the enterprise
+At which levels can you register a self-hosted runner?|Repository, organization, or enterprise.
+What are runner groups for?|They control which repositories and workflows can use a set of runners. They exist at organization and enterprise level.
+Why should you avoid self-hosted runners on public repositories?|Because a pull request from a fork could run malicious code on your machine.
+What network access does a self-hosted runner need?|Outbound H T T P S, on port four four three. The runner asks GitHub for jobs, so you do not open inbound ports.
+How do you pick a runner by its labels?|List the labels in runs on. The job goes to a runner that matches all of them.
+What is an ephemeral runner?|A runner that GitHub removes automatically after it processes one job.
+When is a self-hosted runner removed automatically?|After more than fourteen days without connecting to GitHub. For ephemeral runners, after more than one day.
+How do you get static I P addresses with GitHub-hosted runners?|Use larger runners. Static addresses are for Linux and Windows only.
+Where can you see the software installed on GitHub-hosted runners?|In the runner images repository, in the actions organization.
+The same secret exists at organization, repository, and environment level. Which one wins?|The environment secret. Environment, then repository, then organization.
+What are the limits for secrets?|Forty eight kilobytes per secret. One thousand per organization, one hundred per repository, and one hundred per environment.
+What options does the allowed actions policy have?|All actions. Only the owner's actions. Or the owner's actions, plus selected ones.
+Which repositories can use an organization secret?|All of them, only the private ones, or a selected list.
+Which standard GitHub-hosted runner costs the most per minute?|Mac O S. Then Windows. And Linux is the cheapest. Standard runners are free for public repositories.
+How far can you change the retention of artifacts and logs?|The default is ninety days. Public repositories can go from one to ninety days. Private ones, up to four hundred.
+Which GitHub token settings can an organization define?|The default permissions, read and write, or read only. And whether Actions can create and approve pull requests.
+Where does an organization set artifact and log retention?|In settings, actions, general. The higher level sets the maximum for the lower one.
+# 6|security|Domain 5: Secure and optimize automation
+How do you prevent script injection from an issue title?|Never put the expression directly inside a run command. Pass it through an environment variable, and use that variable in quotes.
+What is the risk of the pull request target trigger?|It may have write access and secrets. If you check out and run the code of the pull request, a fork can steal them.
+Which permission does a job need to use O I D C?|I D token, write.
+What does O I D C give you, compared with stored cloud credentials?|No long lived secrets. The cloud gives you a short lived token, because it trusts the token from GitHub.
+How do you limit which workflows can use a cloud role through O I D C?|With conditions on the subject claim. For example, one repository and one environment.
+You declare only contents, read. What happens to the other permissions?|They become none. You only get what you declare.
+How do you generate build provenance attestations?|With the attest action, and three permissions. I D token, write. Attestations, write. And contents, read. You verify them with G H attestation verify.
+How do you keep actions pinned to a commit up to date?|With Dependabot version updates, for the GitHub actions ecosystem.
+Why should you not store a whole JSON blob as a single secret?|Because the log may not mask it correctly. Use one secret per value.
+Which repositories can the GitHub token access?|Only the repository that contains the workflow.
+How can a workflow write to another repository?|With a GitHub App installation token, or a personal access token.
+How do you protect changes to workflow files?|With a code owners entry for the workflows folder, so changes need approval from a designated reviewer.
+Which three settings avoid unnecessary runs and minutes?|Path filters. Concurrency, with cancel in progress. And timeout minutes.
+How do you protect deployments to production?|With an environment that has required reviewers, and only allows specific branches or tags.
