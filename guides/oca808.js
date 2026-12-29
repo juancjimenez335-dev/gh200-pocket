@@ -461,7 +461,7 @@ const EX=C.map(c=>c[4]||'');
 (window.GUIDES=window.GUIDES||[]).push({
   id:'oca808',name:'1Z0-808',title:'1Z0-808 pocket',acc:'#e76f00',
   sub:'Java SE 8 Programmer I · Oracle',
-  exam:null,
+  exam:'2027-02-26T13:00:00+01:00',
   secPerQ:120*60/56,full:{n:56,games:0,note:'questions, like the real exam'},passAt:65,goal:75,pass:'The real exam has 56 questions in 120 minutes and needs 65%; a safe practice target is 75%.',
   U:Object.fromEntries(Object.entries(U).map(([k,v])=>[k,v[0]])),
   C:C.map(c=>c.slice(0,4)),Q,G,DN:DOM,EX
