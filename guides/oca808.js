@@ -7,6 +7,7 @@ const API='https://docs.oracle.com/javase/8/docs/api/';
 const j=(p)=>[JLS+p,'JLS 8'],a=(p)=>[API+p,'Java SE 8 API'];
 const U={
 exam:['https://mylearn.oracle.com/ou/exam/-/105037/110679/170387','Oracle MyLearn'],
+intro:j('jls-1.html'),inh:j('jls-8.html#jls-8.4.8'),
 main:j('jls-12.html#jls-12.1.4'),scope:j('jls-6.html#jls-6.3'),cu:j('jls-7.html#jls-7.3'),imp:j('jls-7.html#jls-7.5'),top:j('jls-7.html#jls-7.6'),
 lit:j('jls-3.html#jls-3.10'),prim:j('jls-4.html#jls-4.2'),initv:j('jls-4.html#jls-4.12.5'),da:j('jls-16.html'),conv:j('jls-5.html#jls-5.2'),
 comp:j('jls-15.html#jls-15.26.2'),gc:a('java/lang/System.html#gc--'),integer:a('java/lang/Integer.html'),eval:j('jls-15.html#jls-15.7'),
@@ -333,7 +334,13 @@ System.out.println(sb.length());`,o:['`0`','`10`','`16`','Compilation fails'],a:
 {d:8,s:'ldt',q:'Which line fails at runtime or does not compile?',c:`LocalDateTime a = LocalDateTime.of(2025, 1, 1, 10, 30);   // line 1
 LocalTime b = LocalTime.of(10, 30);                         // line 2
 LocalDate c = a.toLocalDate();                              // line 3
-LocalTime d = b.plusDays(1);                                // line 4`,o:['Line 4','Line 1','Line 2','Line 3'],a:[0],e:'`LocalTime` only has time-based methods such as `plusHours` and `plusMinutes`. `LocalDateTime.toLocalDate()` exists, so line 3 is fine.'}
+LocalTime d = b.plusDays(1);                                // line 4`,o:['Line 4','Line 1','Line 2','Line 3'],a:[0],e:'`LocalTime` only has time-based methods such as `plusHours` and `plusMinutes`. `LocalDateTime.toLocalDate()` exists, so line 3 is fine.'},
+{d:0,s:'intro',q:'Which TWO are features of the Java language?',o:['Object orientation: programs are built from classes and objects','Automatic memory management through garbage collection','Pointer arithmetic on object addresses','A class can extend several classes at once'],a:[0,1],e:'Java is object-oriented and frees unused objects with the garbage collector. It has no pointer arithmetic, and a class extends only one class; a type can have several supertypes only through interfaces.'},
+{d:0,s:'access',q:'Which class design applies encapsulation?',o:['`private` fields, read and changed through `public` methods','`public` fields so any class can change them','`protected` fields and no methods','`public static` fields shared by every object'],a:[0],e:'Encapsulation hides the state of an object: fields are `private`, and other classes reach them only through methods, which can check the values.'},
+{d:6,s:'inh',q:'Which TWO are benefits of inheritance?',o:['A subclass reuses the fields and methods of its superclass','Code written for the superclass type also works with subclass objects','A subclass can use the `private` members of its superclass','A class can inherit from several classes at once'],a:[0,1],e:'Inheritance gives code reuse and lets a subclass object stand where the superclass is expected (polymorphism). `private` members are not inherited, and a class extends only one class.'},
+{d:7,s:'exc',q:'Which is an advantage of exception handling in Java?',o:['Error-handling code is kept apart from the normal flow of the program','Exceptions make the program run faster','Checked exceptions never need to be handled or declared','The compiler fixes the errors it finds'],a:[0],e:'With `try`/`catch`, normal code and error-handling code are separate. Exceptions also travel up the call stack to a method that can handle them, and related errors can be grouped by type.'},
+{d:4,s:'dowhl',q:'Which loop always runs its body at least once?',o:['`do/while`','`while`','Basic `for`','Enhanced `for`'],a:[0],e:'A `do/while` tests its condition after the body. `while` and `for` test it before, so their body may never run, and an enhanced `for` does nothing on an empty array or collection.'},
+{d:4,s:'forst',q:'You must print each element of an array together with its position. Which loop cannot do it by itself?',o:['Enhanced `for`','Basic `for` with `i < a.length`','`while` with a counter','Any of them can'],a:[0],e:'The enhanced `for` gives each element but not its index. Use a basic `for`, or a `while` with a counter, when you need the position, want to go backwards or want to skip elements.'}
 ];
 
 /* Flashcards: [domain, question, answer, sourceKey, example?] */
@@ -442,7 +449,10 @@ LocalDateTime dt = LocalDateTime.of(d, t);`],
 [8,'What does a lambda look like?','`params -> body`. One untyped parameter needs no parentheses; typed parameters do. A block body needs `return` and `;`.','lambda',`Predicate<String> p1 = s -> s.isEmpty();
 Predicate<String> p2 = (String s) -> { return s.isEmpty(); };`],
 [8,'Which method does `Predicate<T>` define?','`boolean test(T t)`, plus default methods `and`, `or` and `negate`.','pred'],
-[8,'Which local variables can a lambda use?','Only final or effectively final ones: variables never assigned after their initialization.','effin']
+[8,'Which local variables can a lambda use?','Only final or effectively final ones: variables never assigned after their initialization.','effin'],
+[0,'Which features of Java does the exam ask about?','Platform independence (bytecode runs on any JVM), object orientation (classes and objects), encapsulation (private fields, public methods), automatic memory management (garbage collection) and no pointer arithmetic.','intro'],
+[6,'What are the benefits of inheritance?','Code reuse, one common type for polymorphism, and easier maintenance: a change in the superclass reaches every subclass. Private members are not inherited.','inh'],
+[4,'How do the four loops compare?','`while` tests first and may run 0 times. `do/while` tests after, so it runs at least once. `for` keeps the counter in one line. Enhanced `for` visits each element, with no index.','forst']
 ];
 
 /* Drag & drop sets for the pocket app */
